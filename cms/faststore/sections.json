@@ -1,0 +1,867 @@
+[
+  {
+    "name": "CallToAction",
+    "schema": {
+      "title": "Ejemplo · Call To Action",
+      "description": "Sección nueva mínima",
+      "type": "object",
+      "properties": {
+        "title": {
+          "title": "Título",
+          "type": "string"
+        },
+        "link": {
+          "title": "Enlace",
+          "type": "object",
+          "required": [
+            "text",
+            "url"
+          ],
+          "properties": {
+            "text": {
+              "title": "Texto",
+              "type": "string"
+            },
+            "url": {
+              "title": "URL",
+              "type": "string"
+            }
+          }
+        }
+      },
+      "required": [
+        "title",
+        "link"
+      ]
+    }
+  },
+  {
+    "name": "OurStores",
+    "schema": {
+      "title": "Ejemplo · Nuestras tiendas",
+      "description": "Selectores dependientes",
+      "type": "object",
+      "properties": {
+        "title": {
+          "title": "Título",
+          "type": "string",
+          "default": "Encuentra tu tienda"
+        },
+        "description": {
+          "title": "Descripción",
+          "type": "string",
+          "default": "Descubre la tienda más cercana."
+        }
+      },
+      "required": [
+        "title",
+        "description"
+      ]
+    }
+  },
+  {
+    "name": "ImageHero",
+    "schema": {
+      "title": "Ejemplo · Hero con imagen",
+      "description": "Componentes de @faststore/ui con datos del CMS",
+      "type": "object",
+      "properties": {
+        "title": {
+          "title": "Título",
+          "type": "string"
+        },
+        "Mensaje": {
+          "title": "Mensaje",
+          "type": "string"
+        },
+        "image": {
+          "type": "array",
+          "title": "Imágenes",
+          "items": {
+            "title": "Imagen",
+            "type": "object",
+            "required": [
+              "src",
+              "alt"
+            ],
+            "properties": {
+              "src": {
+                "title": "Imagen",
+                "type": "string",
+                "widget": {
+                  "ui:widget": "media-gallery"
+                }
+              },
+              "alt": {
+                "title": "Texto alternativo",
+                "type": "string"
+              },
+              "link": {
+                "title": "Enlace",
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "title": "Texto",
+                    "type": "string"
+                  },
+                  "url": {
+                    "title": "URL",
+                    "type": "string"
+                  },
+                  "linkTargetBlank": {
+                    "type": "boolean",
+                    "title": "Abrir en nueva ventana",
+                    "default": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "RichText",
+    "schema": {
+      "title": "Ejemplo · Texto enriquecido",
+      "description": "Contenido con formato",
+      "type": "object",
+      "properties": {
+        "TextSection": {
+          "title": "Texto",
+          "type": "string",
+          "widget": {
+            "ui:widget": "draftjs-rich-text"
+          }
+        },
+        "ImageSection": {
+          "title": "Imagen",
+          "type": "string"
+        }
+      },
+      "required": [
+        "TextSection"
+      ]
+    }
+  },
+  {
+    "name": "AwesomeButton",
+    "schema": {
+      "title": "Ejemplo · Panel lateral",
+      "description": "SlideOver",
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "SalesChannelSwitcher",
+    "schema": {
+      "title": "Ejemplo · Cambio de política comercial",
+      "description": "Cambia el canal de la sesión",
+      "type": "object",
+      "properties": {
+        "title": {
+          "title": "Título",
+          "type": "string",
+          "default": "Política comercial"
+        },
+        "channels": {
+          "type": "array",
+          "title": "Políticas",
+          "items": {
+            "title": "Política",
+            "type": "object",
+            "required": [
+              "id",
+              "label"
+            ],
+            "properties": {
+              "id": {
+                "title": "ID",
+                "type": "string"
+              },
+              "label": {
+                "title": "Nombre",
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "ProductShelfChris",
+    "schema": {
+      "title": "Ejemplo · Vitrina con compra directa",
+      "description": "ProductShelf nativo con tarjeta propia",
+      "type": "object",
+      "required": [
+        "title",
+        "numberOfItems",
+        "after",
+        "sort"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "title": "Title"
+        },
+        "numberOfItems": {
+          "type": "integer",
+          "title": "Total number of items",
+          "default": 5,
+          "description": "Total number of items. The quantity may be smaller if the query returns fewer products."
+        },
+        "itemsPerPage": {
+          "type": "integer",
+          "title": "Number of items per page",
+          "default": 5,
+          "description": "Number of items to display per page in carousel"
+        },
+        "after": {
+          "type": "string",
+          "title": "After",
+          "default": "0",
+          "description": "Initial pagination item"
+        },
+        "sort": {
+          "title": "Sort",
+          "description": "Items order",
+          "default": "score_desc",
+          "enum": [
+            "discount_desc",
+            "name_asc",
+            "name_desc",
+            "orders_desc",
+            "price_asc",
+            "price_desc",
+            "release_desc",
+            "score_desc"
+          ],
+          "enumNames": [
+            "Discount: higher to lower",
+            "Name: A-Z",
+            "Name: Z-A",
+            "Orders: higher to lower",
+            "Price: lower to higher",
+            "Price: higher to lower",
+            "Release date: newer to older",
+            "Relevance: higher to lower"
+          ]
+        },
+        "term": {
+          "type": "string",
+          "title": "Search term"
+        },
+        "selectedFacets": {
+          "title": "Facets",
+          "type": "array",
+          "items": {
+            "title": "Facet",
+            "type": "object",
+            "required": [
+              "key",
+              "value"
+            ],
+            "properties": {
+              "key": {
+                "title": "Key",
+                "description": "For collections use: productClusterIds",
+                "type": "string",
+                "default": "productClusterIds"
+              },
+              "value": {
+                "title": "Value",
+                "description": "E.g. For 'Most Wanted' collection, use: 140. To consult your collection ids go to Collections page",
+                "type": "string",
+                "default": "140"
+              }
+            }
+          }
+        },
+        "taxesConfiguration": {
+          "title": "Taxes Configuration",
+          "type": "object",
+          "properties": {
+            "usePriceWithTaxes": {
+              "title": "Should use taxes to calculate the price?",
+              "type": "boolean",
+              "default": false
+            },
+            "taxesLabel": {
+              "title": "Tax label to be displayed",
+              "type": "string",
+              "default": "Tax included"
+            }
+          }
+        },
+        "productCardConfiguration": {
+          "title": "Product Card Configuration",
+          "type": "object",
+          "properties": {
+            "showDiscountBadge": {
+              "title": "Show discount badge?",
+              "type": "boolean",
+              "default": true
+            },
+            "bordered": {
+              "title": "Cards should be bordered?",
+              "type": "boolean",
+              "default": true
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "NewProductDetailsCustom",
+    "schema": {
+      "title": "Ejemplo · PDP con cuotas sin interés",
+      "type": "object",
+      "description": "ProductDetails nativo con botón de compra propio",
+      "properties": {
+        "productTitle": {
+          "title": "Product Title",
+          "type": "object",
+          "properties": {
+            "discountBadge": {
+              "title": "Discount Badge",
+              "type": "object",
+              "properties": {
+                "showDiscountBadge": {
+                  "title": "Show Discount Badge?",
+                  "type": "boolean",
+                  "default": false
+                },
+                "size": {
+                  "title": "Size",
+                  "type": "string",
+                  "enumNames": [
+                    "Big",
+                    "Small"
+                  ],
+                  "enum": [
+                    "big",
+                    "small"
+                  ]
+                }
+              }
+            },
+            "refNumber": {
+              "title": "Show Reference Number?",
+              "type": "boolean",
+              "default": false
+            }
+          }
+        },
+        "loadingLabel": {
+          "title": "Loading Label",
+          "type": "string",
+          "default": "Loading..."
+        },
+        "buyButton": {
+          "title": "Buy Button",
+          "type": "object",
+          "properties": {
+            "title": {
+              "title": "Title",
+              "type": "string",
+              "default": "Add to cart"
+            },
+            "icon": {
+              "title": "Icon",
+              "type": "object",
+              "properties": {
+                "icon": {
+                  "title": "Icon",
+                  "type": "string",
+                  "enumNames": [
+                    "Shopping Cart"
+                  ],
+                  "enum": [
+                    "ShoppingCart"
+                  ]
+                },
+                "alt": {
+                  "type": "string",
+                  "title": "Alternative Label",
+                  "default": "Shopping cart"
+                }
+              }
+            }
+          }
+        },
+        "notAvailableButton": {
+          "title": "Not Available Button",
+          "description": "Shown when a SKU is not available",
+          "type": "object",
+          "properties": {
+            "title": {
+              "title": "Title",
+              "type": "string",
+              "default": "Unavailable"
+            }
+          }
+        },
+        "shippingSimulator": {
+          "title": "Shipping Simulation",
+          "type": "object",
+          "properties": {
+            "title": {
+              "title": "Title",
+              "type": "string",
+              "default": "Shipping"
+            },
+            "inputLabel": {
+              "title": "Input Label",
+              "type": "string",
+              "default": "Postal code"
+            },
+            "link": {
+              "title": "Postal Code Discovery",
+              "type": "object",
+              "properties": {
+                "text": {
+                  "title": "Link Text",
+                  "type": "string",
+                  "default": "I don't know my postal code"
+                },
+                "to": {
+                  "title": "URL",
+                  "type": "string"
+                }
+              }
+            },
+            "shippingOptionsTableTitle": {
+              "title": "Shipping Options Table Header",
+              "type": "string"
+            }
+          }
+        },
+        "productDescription": {
+          "title": "Product Description",
+          "type": "object",
+          "properties": {
+            "initiallyExpanded": {
+              "type": "string",
+              "title": "Initially Expanded?",
+              "enumNames": [
+                "First",
+                "All",
+                "None"
+              ],
+              "enum": [
+                "first",
+                "all",
+                "none"
+              ]
+            },
+            "displayDescription": {
+              "title": "Should display description?",
+              "type": "boolean",
+              "default": true
+            },
+            "title": {
+              "title": "Description section title",
+              "type": "string",
+              "default": "Description"
+            },
+            "accordionAriaLabel": {
+              "title": "Product description accordion aria label",
+              "type": "string",
+              "default": "Product Description Content"
+            }
+          }
+        },
+        "quantitySelector": {
+          "title": "Quantity Selector",
+          "type": "object",
+          "properties": {
+            "useUnitMultiplier": {
+              "title": "Should use unit multiplier?",
+              "type": "boolean",
+              "default": false
+            },
+            "invalidQuantityToastLabels": {
+              "title": "Invalid quantity toast",
+              "description": "This toast will be displayed when the quantity is out of the range of the min and max values.",
+              "type": "object",
+              "properties": {
+                "title": {
+                  "title": "Title",
+                  "type": "string",
+                  "default": "Invalid quantity!"
+                },
+                "message": {
+                  "title": "Message",
+                  "type": "string",
+                  "description": "If the message has %{min}, %{max} and %{quantity} placeholders, they will be replaced by the min, max and quantity values.",
+                  "default": "The quantity you entered is outside the range of '%{min}' to '%{max}'. The quantity was set to '%{quantity}'."
+                }
+              }
+            }
+          }
+        },
+        "taxesConfiguration": {
+          "title": "Taxes Configuration",
+          "type": "object",
+          "properties": {
+            "usePriceWithTaxes": {
+              "title": "Should use taxes to calculate the price?",
+              "type": "boolean",
+              "default": false
+            },
+            "taxesLabel": {
+              "title": "Tax label to be displayed",
+              "type": "string",
+              "default": "Tax included"
+            }
+          }
+        },
+        "skuMatrix": {
+          "title": "SKUMatrix Configuration",
+          "type": "object",
+          "properties": {
+            "shouldDisplaySKUMatrix": {
+              "title": "Should display SKUMatrix?",
+              "type": "boolean",
+              "default": false
+            },
+            "triggerButtonLabel": {
+              "title": "SKU Matrix Trigger label to be displayed",
+              "type": "string",
+              "default": "Select multiple"
+            },
+            "separatorButtonsText": {
+              "title": "Separator text",
+              "description": "Text that separates the add to cart button from the SKU Matrix Trigger button.",
+              "type": "string",
+              "default": "Or"
+            },
+            "columns": {
+              "title": "Columns",
+              "type": "object",
+              "properties": {
+                "name": {
+                  "title": "SKU name column label",
+                  "type": "string",
+                  "default": "Name"
+                },
+                "additionalColumns": {
+                  "title": "Additional columns",
+                  "type": "array",
+                  "items": {
+                    "title": "Column",
+                    "type": "object",
+                    "required": [
+                      "label",
+                      "value"
+                    ],
+                    "properties": {
+                      "label": {
+                        "title": "Label",
+                        "type": "string"
+                      },
+                      "value": {
+                        "title": "Value",
+                        "type": "string"
+                      }
+                    }
+                  }
+                },
+                "availability": {
+                  "title": "Availability column label",
+                  "type": "object",
+                  "properties": {
+                    "label": {
+                      "title": "Label",
+                      "type": "string",
+                      "default": "Availability"
+                    },
+                    "stockDisplaySettings": {
+                      "title": "Stock display settings",
+                      "description": "Control how the stock status of your products is displayed to customers on your online store.",
+                      "type": "string",
+                      "enum": [
+                        "showAvailability",
+                        "showStockQuantity"
+                      ],
+                      "enumNames": [
+                        "Show availability (Available/Out of Stock)",
+                        "Show stock quantity"
+                      ],
+                      "default": "showAvailability"
+                    }
+                  }
+                },
+                "price": {
+                  "title": "Price column label",
+                  "type": "string",
+                  "default": "Price"
+                },
+                "quantitySelector": {
+                  "title": "Quantity selector column label",
+                  "type": "string",
+                  "default": "Quantity"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "queryExample",
+    "schema": {
+      "title": "Ejemplo · API externa desde el navegador",
+      "description": "Extensión de API de terceros",
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "BootcampPartners",
+    "schema": {
+      "title": "Ejemplo · API externa (alias)",
+      "description": "Mismo componente que queryExample",
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "ProductHero",
+    "schema": {
+      "title": "Ejemplo · Contenido dinámico",
+      "description": "Datos resueltos en el servidor",
+      "type": "object",
+      "properties": {}
+    }
+  },
+  {
+    "name": "RegionModalChris",
+    "schema": {
+      "title": "Ejemplo · Ubicación por dirección",
+      "description": "Geocodificación y sesión",
+      "type": "object",
+      "properties": {
+        "title": {
+          "title": "Título",
+          "type": "string",
+          "default": "Define tu ubicación"
+        },
+        "description": {
+          "title": "Descripción",
+          "type": "string"
+        },
+        "closeButtonAriaLabel": {
+          "title": "Etiqueta para cerrar",
+          "type": "string",
+          "default": "Cerrar"
+        },
+        "State": {
+          "title": "Departamento",
+          "type": "string"
+        },
+        "City": {
+          "title": "Ciudad",
+          "type": "string"
+        },
+        "address": {
+          "title": "Dirección",
+          "type": "string"
+        }
+      }
+    }
+  },
+  {
+    "name": "agenciaTD",
+    "schema": {
+      "title": "Ejemplo · Carrusel por ubicación",
+      "description": "Se muestra si el código postal coincide",
+      "type": "object",
+      "properties": {
+        "title": {
+          "title": "Título",
+          "type": "string"
+        },
+        "ubigeo": {
+          "title": "Código postal / ubigeo",
+          "type": "string",
+          "default": "140105"
+        },
+        "image": {
+          "type": "array",
+          "title": "Imágenes",
+          "items": {
+            "title": "Imagen",
+            "type": "object",
+            "required": [
+              "src",
+              "alt"
+            ],
+            "properties": {
+              "src": {
+                "title": "Imagen",
+                "type": "string",
+                "widget": {
+                  "ui:widget": "media-gallery"
+                }
+              },
+              "alt": {
+                "title": "Texto alternativo",
+                "type": "string"
+              },
+              "link": {
+                "title": "Enlace",
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "title": "Texto",
+                    "type": "string"
+                  },
+                  "url": {
+                    "title": "URL",
+                    "type": "string"
+                  },
+                  "linkTargetBlank": {
+                    "type": "boolean",
+                    "title": "Abrir en nueva ventana",
+                    "default": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "coolbox",
+    "schema": {
+      "title": "Ejemplo · Hero con imagen (alias 1)",
+      "description": "Usa ImageHero",
+      "type": "object",
+      "properties": {
+        "title": {
+          "title": "Título",
+          "type": "string"
+        },
+        "Mensaje": {
+          "title": "Mensaje",
+          "type": "string"
+        },
+        "image": {
+          "type": "array",
+          "title": "Imágenes",
+          "items": {
+            "title": "Imagen",
+            "type": "object",
+            "required": [
+              "src",
+              "alt"
+            ],
+            "properties": {
+              "src": {
+                "title": "Imagen",
+                "type": "string",
+                "widget": {
+                  "ui:widget": "media-gallery"
+                }
+              },
+              "alt": {
+                "title": "Texto alternativo",
+                "type": "string"
+              },
+              "link": {
+                "title": "Enlace",
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "title": "Texto",
+                    "type": "string"
+                  },
+                  "url": {
+                    "title": "URL",
+                    "type": "string"
+                  },
+                  "linkTargetBlank": {
+                    "type": "boolean",
+                    "title": "Abrir en nueva ventana",
+                    "default": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "TD",
+    "schema": {
+      "title": "Ejemplo · Hero con imagen (alias 2)",
+      "description": "Usa ImageHero",
+      "type": "object",
+      "properties": {
+        "title": {
+          "title": "Título",
+          "type": "string"
+        },
+        "Mensaje": {
+          "title": "Mensaje",
+          "type": "string"
+        },
+        "image": {
+          "type": "array",
+          "title": "Imágenes",
+          "items": {
+            "title": "Imagen",
+            "type": "object",
+            "required": [
+              "src",
+              "alt"
+            ],
+            "properties": {
+              "src": {
+                "title": "Imagen",
+                "type": "string",
+                "widget": {
+                  "ui:widget": "media-gallery"
+                }
+              },
+              "alt": {
+                "title": "Texto alternativo",
+                "type": "string"
+              },
+              "link": {
+                "title": "Enlace",
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "title": "Texto",
+                    "type": "string"
+                  },
+                  "url": {
+                    "title": "URL",
+                    "type": "string"
+                  },
+                  "linkTargetBlank": {
+                    "type": "boolean",
+                    "title": "Abrir en nueva ventana",
+                    "default": false
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+]

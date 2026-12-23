@@ -1,0 +1,10 @@
+@use 'sass:meta';
+
+.richTextBlock {
+  @include meta.load-css(
+    '~@faststore/ui/src/components/atoms/RichText/styles.scss'
+  );
+  @include meta.load-css(
+    '~@faststore/ui/src/components/atoms/Link/styles.scss'
+  );
+}

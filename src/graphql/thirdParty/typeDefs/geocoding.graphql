@@ -1,0 +1,22 @@
+type GeocodingLocation {
+  lat: Float
+  lng: Float
+}
+
+type GeocodingGeometry {
+  location: GeocodingLocation
+}
+
+type GeocodingResult {
+  formatted_address: String
+  geometry: GeocodingGeometry
+}
+
+type GeocodingResponse {
+  status: String
+  results: [GeocodingResult!]!
+}
+
+type Query {
+  getGeocoding(address: String!): GeocodingResponse
+}

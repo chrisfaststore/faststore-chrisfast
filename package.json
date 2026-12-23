@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "faststore dev",
     "build": "faststore build",
-    "start": "faststore start",
+    "start": "cd .faststore && next start",
     "cms-sync": "faststore cms-sync",
     "test": "faststore test"
   },

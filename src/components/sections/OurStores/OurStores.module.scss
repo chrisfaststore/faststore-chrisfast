@@ -1,0 +1,29 @@
+@use 'sass:meta';
+
+.ourStores {
+  @include meta.load-css(
+    '~@faststore/ui/src/components/atoms/Button/styles.scss'
+  );
+  @include meta.load-css(
+    '~@faststore/ui/src/components/atoms/Icon/styles.scss'
+  );
+  @include meta.load-css(
+    '~@faststore/ui/src/components/atoms/Select/styles.scss'
+  );
+  @include meta.load-css(
+    '~@faststore/ui/src/components/molecules/SelectField/styles.scss'
+  );
+
+  h2 {
+    font-size: var(--fs-text-size-5);
+    font-weight: var(--fs-text-weight-bold);
+  }
+
+  [data-our-stores-form] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--fs-spacing-4);
+    align-items: center;
+    margin: var(--fs-spacing-4) 0;
+  }
+}

@@ -1,0 +1,22 @@
+.productHero {
+  display: grid;
+  gap: var(--fs-spacing-5);
+
+  article {
+    display: flex;
+    gap: var(--fs-spacing-4);
+    align-items: center;
+  }
+
+  img {
+    flex-shrink: 0;
+    width: 8rem;
+    height: 8rem;
+    object-fit: contain;
+  }
+
+  h2 {
+    font-size: var(--fs-text-size-4);
+    font-weight: var(--fs-text-weight-bold);
+  }
+}

@@ -1,0 +1,25 @@
+@use 'sass:meta';
+
+.imageHero {
+  @include meta.load-css(
+    '~@faststore/ui/src/components/organisms/Hero/styles.scss'
+  );
+  @include meta.load-css(
+    '~@faststore/ui/src/components/molecules/LinkButton/styles.scss'
+  );
+  @include meta.load-css(
+    '~@faststore/ui/src/components/atoms/Button/styles.scss'
+  );
+  @include meta.load-css(
+    '~@faststore/ui/src/components/atoms/Icon/styles.scss'
+  );
+
+  // Se personaliza con los tokens del componente, no con !important.
+  [data-fs-hero] {
+    --fs-hero-image-border-radius: var(--fs-border-radius-medium);
+  }
+
+  img {
+    object-fit: cover;
+  }
+}

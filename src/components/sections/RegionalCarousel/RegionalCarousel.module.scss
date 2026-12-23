@@ -1,0 +1,29 @@
+@use 'sass:meta';
+
+.regionalCarousel {
+  @include meta.load-css(
+    '~@faststore/ui/src/components/organisms/Hero/styles.scss'
+  );
+  @include meta.load-css(
+    '~@faststore/ui/src/components/molecules/Carousel/styles.scss'
+  );
+  @include meta.load-css(
+    '~@faststore/ui/src/components/molecules/LinkButton/styles.scss'
+  );
+  @include meta.load-css(
+    '~@faststore/ui/src/components/atoms/Button/styles.scss'
+  );
+  @include meta.load-css(
+    '~@faststore/ui/src/components/atoms/Icon/styles.scss'
+  );
+
+  h2 {
+    margin-bottom: var(--fs-spacing-3);
+    font-size: var(--fs-text-size-5);
+    font-weight: var(--fs-text-weight-bold);
+  }
+
+  img {
+    object-fit: cover;
+  }
+}

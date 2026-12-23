@@ -1,0 +1,13 @@
+.callToAction {
+  text-align: center;
+
+  h2 {
+    margin-bottom: var(--fs-spacing-2);
+    font-size: var(--fs-text-size-5);
+    font-weight: var(--fs-text-weight-bold);
+  }
+
+  a {
+    text-decoration: underline;
+  }
+}

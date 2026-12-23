@@ -1,0 +1,26 @@
+@use 'sass:meta';
+
+.infoSlideOver {
+  @include meta.load-css(
+    '~@faststore/ui/src/components/atoms/Button/styles.scss'
+  );
+}
+
+// SlideOver se dibuja en un portal, fuera de la sección: necesita sus estilos aquí.
+.overlay {
+  @include meta.load-css(
+    '~@faststore/ui/src/components/atoms/Overlay/styles.scss'
+  );
+  @include meta.load-css(
+    '~@faststore/ui/src/components/atoms/Button/styles.scss'
+  );
+  @include meta.load-css(
+    '~@faststore/ui/src/components/organisms/SlideOver/styles.scss'
+  );
+
+  [data-info-slide-over-content] {
+    display: grid;
+    gap: var(--fs-spacing-4);
+    padding: var(--fs-spacing-5);
+  }
+}

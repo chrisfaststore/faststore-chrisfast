@@ -1,0 +1,33 @@
+@use 'sass:meta';
+
+.geolocation {
+  @include meta.load-css(
+    '~@faststore/ui/src/components/atoms/Button/styles.scss'
+  );
+}
+
+.modal {
+  @include meta.load-css(
+    '~@faststore/ui/src/components/atoms/Overlay/styles.scss'
+  );
+  @include meta.load-css(
+    '~@faststore/ui/src/components/atoms/Button/styles.scss'
+  );
+  @include meta.load-css(
+    '~@faststore/ui/src/components/atoms/Icon/styles.scss'
+  );
+  @include meta.load-css(
+    '~@faststore/ui/src/components/atoms/Input/styles.scss'
+  );
+  @include meta.load-css(
+    '~@faststore/ui/src/components/molecules/InputField/styles.scss'
+  );
+  @include meta.load-css(
+    '~@faststore/ui/src/components/molecules/Modal/styles.scss'
+  );
+
+  form {
+    display: grid;
+    gap: var(--fs-spacing-3);
+  }
+}

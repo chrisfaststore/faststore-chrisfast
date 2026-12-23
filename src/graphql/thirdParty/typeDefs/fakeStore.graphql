@@ -1,0 +1,18 @@
+type FakeStoreRating {
+  rate: Float
+  count: Int
+}
+
+type FakeStoreProduct {
+  id: Int!
+  title: String!
+  price: Float!
+  description: String
+  category: String
+  image: String
+  rating: FakeStoreRating
+}
+
+type Query {
+  getProducts: [FakeStoreProduct!]!
+}

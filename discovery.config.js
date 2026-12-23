@@ -15,7 +15,7 @@ module.exports = {
 
   // Platform specific configs for API
   api: {
-    storeId: "chrisf",
+    storeId: "chrisfast",
     workspace: 'master',
     environment: 'vtexcommercestable',
     hideUnavailableItems: true,
@@ -46,17 +46,19 @@ module.exports = {
   },
 
   // Production URLs
+  // checkout, login y cuenta deben ser de la MISMA cuenta que api.storeId:
+  // el carrito se crea en esa cuenta y no existe en ninguna otra.
   storeUrl: "https://chrisfast.vtex.app",
-  secureSubdomain: "https://secure.vtexfaststore.com/",
-  checkoutUrl: "https://secure.vtexfaststore.com/checkout",
-  loginUrl: "https://secure.vtexfaststore.com/api/io/login",
-  accountUrl: "https://secure.vtexfaststore.com/api/io/account",
+  secureSubdomain: "https://chrisfast.myvtex.com",
+  checkoutUrl: "https://chrisfast.myvtex.com/checkout",
+  loginUrl: "https://chrisfast.myvtex.com/api/io/login",
+  accountUrl: "https://chrisfast.myvtex.com/api/io/account",
 
   previewRedirects: {
     home: '/',
     plp: "/tecnologia",
     search: "/s?q=Gen%C3%A9rico",
-    pdp: "/acer-aspire-5-slim-laptop---windows-10-123751354/p",
+    pdp: "/televisor-lg-43-pulgadas-led-full-hd-smart-tv-43lm6370pdb-123751358/p",
   },
 
   // Lighthouse CI
@@ -64,7 +66,7 @@ module.exports = {
     server: process.env.BASE_SITE_URL || 'http://localhost:3000',
     pages: {
       home: '/',
-      pdp: "/acer-aspire-5-slim-laptop---windows-10-123751354/p",
+      pdp: "/televisor-lg-43-pulgadas-led-full-hd-smart-tv-43lm6370pdb-123751358/p",
       collection: "/tecnologia",
     },
   },
@@ -73,7 +75,7 @@ module.exports = {
   cypress: {
     pages: {
       home: '/',
-      pdp: "/acer-aspire-5-slim-laptop---windows-10-123751354/p",
+      pdp: "/televisor-lg-43-pulgadas-led-full-hd-smart-tv-43lm6370pdb-123751358/p",
       collection: "/tecnologia",
       collection_filtered: "/tecnologia/?category-1=tecnologia&brand=Gen%C3%A9rico&facets=category-1%2Cbrand%27",
       search: "/s?q=Gen%C3%A9rico",

@@ -1,0 +1,11 @@
+.buyButtonWithInstallments {
+  [data-installments] {
+    margin-bottom: var(--fs-spacing-2);
+    font-size: var(--fs-text-size-1);
+    text-align: center;
+  }
+
+  [data-fs-button] {
+    width: 100%;
+  }
+}
