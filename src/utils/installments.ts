@@ -5,10 +5,28 @@ export interface Installment {
   installmentNumber: number
 }
 
-/** La opción sin interés con más cuotas. Una sola cuota es pago de contado. */
-export const getBestInterestFree = (
+/**
+ * Para cada tarjeta, su opción sin interés con más cuotas.
+ * Una sola cuota es pago de contado, así que no cuenta.
+ */
+export const getInterestFreeByCard = (
   installments?: Installment[] | null
-): Installment | null =>
-  (installments ?? [])
-    .filter((i) => i.installmentInterest === 0 && i.installmentNumber > 1)
-    .sort((a, b) => b.installmentNumber - a.installmentNumber)[0] ?? null
+): Installment[] => {
+  const byCard = new Map<string, Installment>()
+
+  for (const option of installments ?? []) {
+    if (option.installmentInterest !== 0 || option.installmentNumber <= 1) {
+      continue
+    }
+
+    const current = byCard.get(option.installmentPaymentSystemName)
+
+    if (!current || option.installmentNumber > current.installmentNumber) {
+      byCard.set(option.installmentPaymentSystemName, option)
+    }
+  }
+
+  return Array.from(byCard.values()).sort(
+    (a, b) => b.installmentNumber - a.installmentNumber
+  )
+}
