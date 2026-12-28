@@ -1,0 +1,137 @@
+@use 'sass:meta';
+
+.paymentOptions {
+  margin-bottom: var(--fs-spacing-3);
+  font-size: var(--fs-text-size-1);
+
+  [data-payment-trigger] {
+    display: flex;
+    gap: var(--fs-spacing-2);
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 44px; // Área táctil cómoda en móvil
+    padding: 0;
+    font-weight: var(--fs-text-weight-bold);
+    color: var(--fs-color-text);
+    text-align: start;
+    cursor: pointer;
+    background: none;
+    border: 0;
+
+    &:hover [data-payment-more] {
+      text-decoration: underline;
+    }
+  }
+
+  [data-payment-more] {
+    display: inline-flex;
+    flex-shrink: 0;
+    gap: var(--fs-spacing-0);
+    align-items: center;
+    font-weight: var(--fs-text-weight-medium);
+    color: var(--fs-color-link);
+  }
+
+  [data-payment-summary] li {
+    display: flex;
+    justify-content: space-between;
+    padding: var(--fs-spacing-0) 0;
+  }
+}
+
+// SlideOver se dibuja en un portal, fuera de la PDP: necesita sus estilos aquí.
+.overlay {
+  @include meta.load-css(
+    '~@faststore/ui/src/components/atoms/Overlay/styles.scss'
+  );
+  @include meta.load-css(
+    '~@faststore/ui/src/components/atoms/Button/styles.scss'
+  );
+  @include meta.load-css(
+    '~@faststore/ui/src/components/organisms/SlideOver/styles.scss'
+  );
+
+  // El título queda fijo y solo se desplaza la lista.
+  [data-fs-slide-over] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  [data-fs-slide-over-direction='bottomSide'] {
+    border-radius: var(--fs-spacing-2) var(--fs-spacing-2) 0 0;
+    overflow: hidden;
+  }
+
+  // La X recibe el foco al abrir y el tema la pintaría de color, como si
+  // estuviera seleccionada. Se cambia el token; el contorno de foco se conserva.
+  [data-fs-button][data-fs-slide-over-header-icon] {
+    --fs-button-tertiary-bkg-color-hover: transparent;
+  }
+
+  [data-payment-title] {
+    font-size: var(--fs-text-size-4);
+    font-weight: var(--fs-text-weight-bold);
+  }
+
+  [data-payment-content] {
+    flex: 1;
+    min-height: 0;
+    padding: 0 var(--fs-spacing-3) var(--fs-spacing-5);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  [data-payment-method] {
+    padding: var(--fs-spacing-3) 0;
+    border-bottom: 1px solid var(--fs-border-color-light);
+
+    h3 {
+      display: flex;
+      gap: var(--fs-spacing-1);
+      align-items: center;
+      margin-bottom: var(--fs-spacing-1);
+      font-size: var(--fs-text-size-2);
+      font-weight: var(--fs-text-weight-bold);
+    }
+
+    li {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 var(--fs-spacing-2);
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--fs-spacing-0) 0;
+      font-size: var(--fs-text-size-1);
+    }
+
+    small {
+      flex-basis: 100%;
+      color: var(--fs-color-text-light);
+    }
+  }
+
+  [data-payment-badge] {
+    font-size: var(--fs-text-size-0);
+    font-weight: var(--fs-text-weight-medium);
+    color: var(--fs-color-success-text);
+  }
+
+  [data-payment-tags] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--fs-spacing-1);
+
+    li {
+      padding: var(--fs-spacing-0) var(--fs-spacing-2);
+      border: 1px solid var(--fs-border-color-light);
+      border-radius: var(--fs-border-radius-pill);
+    }
+  }
+
+  [data-payment-note] {
+    margin-top: var(--fs-spacing-3);
+    font-size: var(--fs-text-size-0);
+    color: var(--fs-color-text-light);
+  }
+}
