@@ -50,7 +50,7 @@ function OptionRow({ option }: { option: Installment }) {
       )}
       {installmentInterest > 0 && (
         <small>
-          {installmentInterest}% de interés · Total {total}
+          {installmentInterest}% mensual · Total {total}
         </small>
       )}
     </li>
