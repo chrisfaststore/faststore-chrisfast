@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { gql } from '@faststore/core/api'
 import type {
   FakeStoreProductsQuery,
@@ -30,14 +30,16 @@ export const FAKE_STORE_PRODUCTS = gql(`
  * Camino: este componente → GraphQL de FastStore → resolver → fakestoreapi.com
  */
 export default function FakeStoreProducts() {
-  const [getProducts, { data, error }] = useLazyQuery<
+  const [failed, setFailed] = useState(false)
+  const [getProducts, { data }] = useLazyQuery<
     FakeStoreProductsQuery,
     FakeStoreProductsQueryVariables
   >(FAKE_STORE_PRODUCTS, {})
 
   useEffect(() => {
-    // El error ya queda disponible abajo; se captura para no dejar la promesa suelta.
-    getProducts({}).catch(() => undefined)
+    // useLazyQuery no guarda el fallo de la llamada en su `error`: hay que
+    // capturarlo aquí o la sección se queda en "Cargando…" para siempre.
+    getProducts({}).catch(() => setFailed(true))
   }, [getProducts])
 
   const products = data?.getProducts ?? []
@@ -46,8 +48,8 @@ export default function FakeStoreProducts() {
     <section className="section layout__section">
       <div className={`layout__content ${styles.fakeStoreProducts}`}>
         <h2>Productos desde una API externa</h2>
-        {error && <p role="alert">No se pudieron cargar los productos.</p>}
-        {!data && !error && <p>Cargando…</p>}
+        {failed && <p role="alert">No se pudieron cargar los productos.</p>}
+        {!data && !failed && <p>Cargando…</p>}
         <ul>
           {products.map((product) => (
             <li key={product.id}>

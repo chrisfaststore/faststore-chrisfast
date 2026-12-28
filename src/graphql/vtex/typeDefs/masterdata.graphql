@@ -1,0 +1,16 @@
+type ClientProfile {
+  """
+  false: hay sesión, pero ese correo no existe en la entidad CL.
+  """
+  found: Boolean!
+  firstName: String
+  isNewsletterOptIn: Boolean
+}
+
+type Query {
+  """
+  Datos de Master Data (entidad CL) del comprador que inició sesión.
+  Devuelve null si no hay sesión. No recibe argumentos a propósito.
+  """
+  getMyClientProfile: ClientProfile
+}

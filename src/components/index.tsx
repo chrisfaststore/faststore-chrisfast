@@ -18,6 +18,7 @@ import InfoSlideOver from './sections/InfoSlideOver/InfoSlideOver'
 import OurStores from './sections/OurStores/OurStores'
 import ProductHero from './sections/ProductHero/ProductHero'
 import RegionalCarousel from './sections/RegionalCarousel/RegionalCarousel'
+import RestExamples from './sections/RestExamples/RestExamples'
 import RichTextBlock from './sections/RichTextBlock/RichTextBlock'
 import SalesChannelSwitcher from './sections/SalesChannelSwitcher/SalesChannelSwitcher'
 
@@ -38,6 +39,7 @@ const sections = {
   NewNavBar: CustomNavbar,
 
   // 4 · Datos externos
+  RestExamples, // REST interno (Master Data) y externo (TRM)
   queryExample: FakeStoreProducts,
   ProductHero,
   RegionModalChris: GeolocationModal,

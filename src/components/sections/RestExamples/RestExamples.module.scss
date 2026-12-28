@@ -1,0 +1,24 @@
+.restExamples {
+  h2 {
+    margin-bottom: var(--fs-spacing-3);
+    font-size: var(--fs-text-size-5);
+    font-weight: var(--fs-text-weight-bold);
+  }
+
+  h3 {
+    margin-bottom: var(--fs-spacing-1);
+    font-weight: var(--fs-text-weight-bold);
+  }
+
+  [data-rest-cards] {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: var(--fs-spacing-3);
+  }
+
+  article {
+    padding: var(--fs-spacing-4);
+    border: var(--fs-border-width) solid var(--fs-border-color-light);
+    border-radius: var(--fs-border-radius);
+  }
+}

@@ -23,6 +23,7 @@ una sección en el CMS con su componente. Luego sigue el orden de la tabla.
 | 3 | Extender un tipo de VTEX | `graphql/vtex` + `fragments` | — | cualquier producto |
 | 3 | API de terceros, desde el navegador | `graphql/thirdParty` + `sections/FakeStoreProducts` | `queryExample`, `BootcampPartners` | `/queryexample`, `/bootcamppartners` |
 | 3 | API de terceros, desde el servidor | `dynamicContent` + `sections/ProductHero` | `ProductHero` | `/my-landing-page` |
+| 3 | REST interno (Master Data) y externo (TRM) | `graphql/vtex` + `graphql/thirdParty` + `sections/RestExamples` | `RestExamples` | `/servicios-rest` |
 | 4 | Formulario → API → sesión | `sections/GeolocationModal` | `RegionModalChris` | `/region` |
 
 ## ¿Extender o crear?
@@ -47,6 +48,37 @@ GOOGLE_MAPS_API_KEY=tu_clave yarn dev
 
 En producción, como secreto en FastStore WebOps > Settings. No la pongas en
 `vtex.env`: ese archivo está en el repositorio, que es público.
+
+## GraphQL y REST: se usan los dos
+
+El navegador siempre habla GraphQL con FastStore. El resolver, en el servidor,
+es el que llama la API REST. `RestExamples` muestra los dos casos:
+
+| | Interno: Master Data `CL` | Externo: TRM |
+|---|---|---|
+| Resolver | `graphql/vtex/resolvers/masterdata.ts` | `graphql/thirdParty/resolvers/trm.ts` |
+| Dominio | el de tu cuenta VTEX | `datos.gov.co` |
+| Credenciales | App Key y App Token | ninguna |
+| Datos | personales: solo del comprador en sesión | públicos |
+
+Para verlo en local, crea `.env.local` en la raíz (ya está en `.gitignore`):
+
+```bash
+FS_DISCOVERY_APP_KEY=tu_app_key
+FS_DISCOVERY_APP_TOKEN=tu_app_token
+DEMO_CL_EMAIL=tu_correo_en_CL
+```
+
+Y arranca cargándolo:
+
+```bash
+set -a; source .env.local; set +a
+yarn dev
+```
+
+`DEMO_CL_EMAIL` solo funciona con `yarn dev`, porque la cookie de sesión de VTEX
+no llega a `localhost`. En producción se usa la sesión real, y solo si la tienda
+y el login comparten dominio.
 
 ## Checkout
 

@@ -615,6 +615,21 @@
     }
   },
   {
+    "name": "RestExamples",
+    "schema": {
+      "title": "Ejemplo · Servicios REST",
+      "description": "Compara un servicio interno de VTEX y uno externo",
+      "type": "object",
+      "properties": {
+        "title": {
+          "title": "Título",
+          "type": "string",
+          "default": "Un servicio interno y uno externo"
+        }
+      }
+    }
+  },
+  {
     "name": "queryExample",
     "schema": {
       "title": "Ejemplo · API externa desde el navegador",

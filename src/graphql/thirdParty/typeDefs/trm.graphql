@@ -1,0 +1,14 @@
+type Trm {
+  """
+  Pesos colombianos por 1 dólar.
+  """
+  value: Float!
+  """
+  Fecha desde la que rige, en formato AAAA-MM-DD.
+  """
+  validFrom: String!
+}
+
+type Query {
+  getTrm: Trm
+}
