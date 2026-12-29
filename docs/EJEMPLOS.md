@@ -111,8 +111,8 @@ Usa datos reales de la cuenta: una compra crea un pedido de verdad.
 
 ### "Mi cuenta" y "Compra finalizada" necesitan una app de VTEX IO
 
-FastStore no las trae: son páginas de VTEX IO. Si "Mi cuenta" sale en blanco,
-falta el tema [`faststore-vtex-integrations`](https://github.com/vtex/faststore-vtex-integrations),
+FastStore no las trae: son páginas de VTEX IO. VTEX indica instalar el tema
+[`faststore-vtex-integrations`](https://github.com/vtex/faststore-vtex-integrations),
 que incluye login, cuenta y compra finalizada. Vive fuera de este repositorio y se
 prueba en un workspace antes de publicarlo:
 
@@ -122,6 +122,10 @@ cd ~ && npx degit vtex/faststore-vtex-integrations chrisfast-store-theme
 cd chrisfast-store-theme   # en manifest.json: "vendor": "chrisfast"
 vtex use micuenta && vtex link
 ```
+
+Para publicarlo: `vtex publish`, `vtex use prodcuenta --production`,
+`vtex install chrisfast.store-theme@2.3.0`, `vtex deploy chrisfast.store-theme@2.3.0`
+(7 minutos después de publicar) y `vtex workspace promote`.
 
 En `store/blocks/header.jsonc`, el `href` del logo debe llevar a tu tienda: es el
 camino de vuelta desde esas páginas. [Guía de VTEX](https://developers.vtex.com/docs/guides/faststore/go-live-4-integrating-the-vtex-order-placed-and-my-account).
@@ -133,7 +137,8 @@ camino de vuelta desde esas páginas. [Guía de VTEX](https://developers.vtex.co
 | `The host and returnUrl accounts do not match` | entraste por `localhost` | usa `yarn dev:dominio` y su dirección |
 | El checkout no carga, o `ERR_SSL_PROTOCOL_ERROR` al volver | el checkout obliga a usar `https` | usa `yarn dev:dominio`, que lo evita |
 | El login del Admin en vez del de comprador | `myvtex.com` pide sesión de Admin | `vtex login chrisfast` y arranca de nuevo |
-| "Mi cuenta" en blanco | falta el tema de VTEX IO | sección anterior |
+| "Mi cuenta" en blanco solo en local | VTEX IO pide los datos sin el puerto `:3000` | usa `yarn dev:dominio`, que lo corrige |
+| "Mi cuenta" en blanco también en `myvtex.com` | falta el tema de VTEX IO | sección anterior |
 | Tu OAuth falla y Google no | el proveedor no autoriza el retorno | agrega `https://vtexid.vtex.com.br/VtexIdAuthSiteKnockout/ReceiveAuthorizationCode.ashx` |
 
 La terminal muestra como `[dominio] 4xx` cada llamada de VTEX que falla.

@@ -91,6 +91,34 @@ addEventListener('click', (event) => {
 }, true)
 </script>`
 
+/**
+ * VTEX IO pide sus datos al dominio sin el puerto, porque en producción no hay.
+ * Aquí le agrega el puerto; sin esto, "Mi cuenta" sale en blanco.
+ */
+const KEEP_PORT = `<script>
+(() => {
+  const withPort = (value) => {
+    const url = new URL(value, location.href)
+    return url.hostname === location.hostname && url.port !== location.port
+      ? location.origin + url.pathname + url.search + url.hash
+      : value
+  }
+  const { fetch } = window
+  window.fetch = async (input, init) => {
+    if (!(input instanceof Request)) return fetch(withPort(input), init)
+    const url = withPort(input.url)
+    if (url === input.url) return fetch(input, init)
+    const { method, headers, credentials, signal } = input
+    const body = /^(GET|HEAD)$/.test(method) ? undefined : await input.blob()
+    return fetch(url, { method, headers, credentials, signal, body, ...init })
+  }
+  const { open } = XMLHttpRequest.prototype
+  XMLHttpRequest.prototype.open = function (method, url, ...rest) {
+    return open.call(this, method, withPort(url), ...rest)
+  }
+})()
+</script>`
+
 function proxyToVtex(req, res, adminToken) {
   const headers = { ...req.headers, host: VTEX_HOST }
 
@@ -156,7 +184,7 @@ function proxyToVtex(req, res, adminToken) {
           Buffer.concat(chunks)
             .toString()
             .replaceAll(VTEX_ORIGIN, ORIGIN)
-            .replace(/<head[^>]*>/i, (head) => head + BACK_TO_STORE)
+            .replace(/<head[^>]*>/i, (head) => head + KEEP_PORT + BACK_TO_STORE)
         )
       })
     }
