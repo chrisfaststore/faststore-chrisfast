@@ -1,4 +1,11 @@
 
+// Con `yarn dev:dominio`, login, cuenta y checkout abren en tu máquina. En
+// cualquier otro caso, y siempre en producción, se usa el dominio de la cuenta.
+const secureUrl =
+  (process.env.NODE_ENV === "development" &&
+    process.env.NEXT_PUBLIC_DEV_ORIGIN) ||
+  "https://chrisfast.myvtex.com"
+
 module.exports = {
   seo: {
   "title": "FastStore",
@@ -49,10 +56,10 @@ module.exports = {
   // checkout, login y cuenta deben ser de la MISMA cuenta que api.storeId:
   // el carrito se crea en esa cuenta y no existe en ninguna otra.
   storeUrl: "https://chrisfast.vtex.app",
-  secureSubdomain: "https://chrisfast.myvtex.com",
-  checkoutUrl: "https://chrisfast.myvtex.com/checkout",
-  loginUrl: "https://chrisfast.myvtex.com/api/io/login",
-  accountUrl: "https://chrisfast.myvtex.com/api/io/account",
+  secureSubdomain: secureUrl,
+  checkoutUrl: `${secureUrl}/checkout`,
+  loginUrl: `${secureUrl}/api/io/login`,
+  accountUrl: `${secureUrl}/api/io/account`,
 
   previewRedirects: {
     home: '/',

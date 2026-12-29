@@ -5,6 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "faststore dev",
+    "dev:dominio": "node scripts/dev-dominio.mjs",
     "build": "faststore build",
     "start": "cd .faststore && next start",
     "cms-sync": "faststore cms-sync",

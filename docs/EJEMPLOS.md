@@ -80,6 +80,80 @@ yarn dev
 no llega a `localhost`. En producción se usa la sesión real, y solo si la tienda
 y el login comparten dominio.
 
+## Login, "Mi cuenta" y checkout: un solo dominio
+
+El navegador solo envía una cookie al dominio que la creó. Si el login vive en
+otro dominio, la tienda no se entera de la sesión y no hay camino de vuelta.
+
+| Dónde | ¿Llega la sesión? | ¿Vuelves a la tienda? |
+|---|---|---|
+| `yarn dev` | no | no: te deja en `myvtex.com` |
+| `yarn dev:dominio` | sí | sí, todo queda en tu máquina |
+| `{cuenta}.vtex.app` | no | no |
+| dominio propio | sí | sí |
+
+### En local
+
+```bash
+vtex login chrisfast   # una vez al día: myvtex.com pide sesión de Admin
+yarn dev:dominio
+```
+
+Abre `http://chrisfast.vtexlocal.com.br:3000` (si entras por `localhost:3000`, te
+lleva ahí). Es tu misma máquina con otro nombre: VTEX rechaza el inicio de sesión
+desde `localhost` con "The host and returnUrl accounts do not match", porque el
+dominio debe incluir la cuenta. Si tu red no lo resuelve, el comando te dice qué
+agregar en `/etc/hosts`.
+
+No hace falta copiar cookies ni cargar `.env.local` a mano. `scripts/dev-dominio.mjs` envía a VTEX las rutas de login, cuenta,
+checkout y APIs, y el resto a FastStore, como hace la red de VTEX en producción.
+Usa datos reales de la cuenta: una compra crea un pedido de verdad.
+
+### "Mi cuenta" y "Compra finalizada" necesitan una app de VTEX IO
+
+FastStore no las trae: son páginas de VTEX IO. Si "Mi cuenta" sale en blanco,
+falta el tema [`faststore-vtex-integrations`](https://github.com/vtex/faststore-vtex-integrations),
+que incluye login, cuenta y compra finalizada. Vive fuera de este repositorio y se
+prueba en un workspace antes de publicarlo:
+
+```bash
+vtex edition get       # debe ser vtex.edition-store@5.x
+cd ~ && npx degit vtex/faststore-vtex-integrations chrisfast-store-theme
+cd chrisfast-store-theme   # en manifest.json: "vendor": "chrisfast"
+vtex use micuenta && vtex link
+```
+
+En `store/blocks/header.jsonc`, el `href` del logo debe llevar a tu tienda: es el
+camino de vuelta desde esas páginas. [Guía de VTEX](https://developers.vtex.com/docs/guides/faststore/go-live-4-integrating-the-vtex-order-placed-and-my-account).
+
+### Si algo falla
+
+| Si ves | Causa | Qué hacer |
+|---|---|---|
+| `The host and returnUrl accounts do not match` | entraste por `localhost` | usa `yarn dev:dominio` y su dirección |
+| El checkout no carga, o `ERR_SSL_PROTOCOL_ERROR` al volver | el checkout obliga a usar `https` | usa `yarn dev:dominio`, que lo evita |
+| El login del Admin en vez del de comprador | `myvtex.com` pide sesión de Admin | `vtex login chrisfast` y arranca de nuevo |
+| "Mi cuenta" en blanco | falta el tema de VTEX IO | sección anterior |
+| Tu OAuth falla y Google no | el proveedor no autoriza el retorno | agrega `https://vtexid.vtex.com.br/VtexIdAuthSiteKnockout/ReceiveAuthorizationCode.ashx` |
+
+La terminal muestra como `[dominio] 4xx` cada llamada de VTEX que falla.
+
+### En producción
+
+1. DNS: `CNAME` de `www.mitienda.com` a `www.mitienda.com.cdn.vtex.com`.
+2. Admin > Account settings > Account > Stores: agrega `www.mitienda.com` y
+   `mitienda.com` en Hosts.
+3. Ticket a VTEX Support: pide *single-domain setup* con la cuenta y la versión
+   de FastStore. Si es una salida nueva, pide también el *CDN workflow*.
+4. Con la confirmación, en `discovery.config.js` pon el mismo dominio en
+   `storeUrl`, `secureSubdomain`, `checkoutUrl`, `loginUrl` y `accountUrl`.
+5. FastStore WebOps > Settings: agrega el dominio y espera el despliegue.
+6. Ticket a VTEX Support: pide la migración del dominio.
+7. En incógnito, abre `www.mitienda.com/checkout`: no debe cambiar de dominio.
+
+Fuentes: [dominio único](https://developers.vtex.com/updates/release-notes/2025-11-14-faststore-single-domain-configuration)
+y [configuración del DNS](https://developers.vtex.com/docs/guides/faststore/go-live-1-configuring-external-dns).
+
 ## Checkout
 
 `checkoutUrl`, `loginUrl` y `accountUrl` deben ser de la misma cuenta que
