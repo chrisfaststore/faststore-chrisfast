@@ -105,8 +105,9 @@ desde `localhost` con "The host and returnUrl accounts do not match", porque el
 dominio debe incluir la cuenta. Si tu red no lo resuelve, el comando te dice qué
 agregar en `/etc/hosts`.
 
-No hace falta copiar cookies ni cargar `.env.local` a mano. `scripts/dev-dominio.mjs` envía a VTEX las rutas de login, cuenta,
-checkout y APIs, y el resto a FastStore, como hace la red de VTEX en producción.
+No hace falta copiar cookies ni cargar `.env.local` a mano.
+`scripts/dev-dominio.mjs` envía a VTEX las rutas de login, cuenta, checkout y
+APIs, y el resto a FastStore, como hace la red de VTEX en producción.
 Usa datos reales de la cuenta: una compra crea un pedido de verdad.
 
 ### "Mi cuenta" y "Compra finalizada" necesitan una app de VTEX IO
@@ -129,6 +130,31 @@ Para publicarlo: `vtex publish`, `vtex use prodcuenta --production`,
 
 En `store/blocks/header.jsonc`, el `href` del logo debe llevar a tu tienda: es el
 camino de vuelta desde esas páginas. [Guía de VTEX](https://developers.vtex.com/docs/guides/faststore/go-live-4-integrating-the-vtex-order-placed-and-my-account).
+
+### "Compra finalizada" (Order Placed)
+
+El mismo tema la incluye, en `store/blocks/order-placed.jsonc`: ahí se cambian los
+bloques y su orden. Después de instalarlo:
+
+1. Haz un pedido de prueba. Debe abrir `/checkout/orderPlaced` con el logo del tema.
+2. Si abre la página antigua, ve a Admin > Store Settings > Storefront > Checkout,
+   entra al sitio de tu tienda, pestaña Code, archivo
+   `checkout-confirmation-custom.js`, y agrega:
+
+   ```js
+   const og = new URLSearchParams(location.search).get('og')
+   window.location.assign(
+     `${window.location.origin}/api/io${window.location.pathname}?og=${og}`
+   )
+   ```
+
+   La guía de VTEX lo incluye como paso normal y advierte que no da soporte a
+   scripts propios en el checkout: al guardar, queda activo para todos.
+3. En esa misma pestaña, en Template, edita `checkout-header` y `checkout-footer`
+   para que el logo y los enlaces lleven a tu tienda.
+
+[Guía del checkout](https://developers.vtex.com/docs/guides/faststore/go-live-3-integrating-the-vtex-checkout)
+y [bloques de Order Placed](https://developers.vtex.com/docs/guides/vtex-order-placed).
 
 ### Si algo falla
 

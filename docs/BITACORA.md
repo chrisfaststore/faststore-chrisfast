@@ -1,0 +1,92 @@
+# Bitácora de FastStore
+
+Qué se hizo en este proyecto, por qué, y cómo repetirlo. Los ejemplos de código
+están explicados en [EJEMPLOS.md](EJEMPLOS.md).
+
+## Dónde vive cada cosa
+
+| Parte de la tienda | Quién la hace | Dónde se cambia |
+|---|---|---|
+| Home, categoría, producto, landings | FastStore | este repositorio y Headless CMS |
+| Carrito y pago | Checkout de VTEX | Admin > Store Settings > Storefront > Checkout |
+| Login, Mi cuenta, Compra finalizada | VTEX IO | tema `chrisfast.store-theme`, en su propio proyecto |
+| Despliegue y claves | FastStore WebOps | Admin > Storefront > FastStore WebOps |
+
+## Qué se hizo y por qué
+
+| Fecha | Cambio | Decisión | Commit |
+|---|---|---|---|
+| 2026-12-23 | FastStore de v3 a v4 | `faststore.config.js` pasó a llamarse `discovery.config.js`; Node 24 | `3c9e76d` |
+| 2026-12-23 | Ejemplos de cinco proyectos en uno | un solo lugar para aprender; se extiende lo nativo antes de crear | `954fd2b` |
+| 23 al 28 dic | Contenido del CMS y sitio de checkout propios | todo corre en la cuenta `chrisfast`, sin depender de otra | Admin |
+| 2026-12-28 | Cuotas sin interés en el producto | se extendió el botón de compra nativo, sin rehacer la página | `9e749fd` |
+| 2026-12-28 | Panel con todos los medios de pago | botón `+` para no llenar la página; el interés se rotula mensual | `a596092`, `2e934b8` |
+| 2026-12-28 | REST interno (Master Data) y externo (TRM) | el correo sale de la sesión, nunca del navegador | `33637b7` |
+| 2026-12-29 | Un solo dominio en local: `yarn dev:dominio` | `localhost` no recibe la sesión de VTEX | `4d8de48` |
+| 2026-12-29 | Mi cuenta y Compra finalizada | tema `faststore-vtex-integrations` 2.3.0, publicado en `master` | VTEX IO |
+| 2026-12-29 | Mi cuenta en blanco en local | VTEX IO pide sus datos sin el puerto; el script lo agrega | `cbb5e94` |
+
+## Qué comando uso
+
+| Quiero | Comando |
+|---|---|
+| Trabajar en secciones, estilos o datos | `yarn dev` |
+| Probar login, Mi cuenta o checkout | `vtex login chrisfast` y `yarn dev:dominio` |
+| Subir un esquema nuevo al CMS | `yarn cms-sync` |
+| Probar como en producción | `rm -rf .next .faststore && yarn build && yarn start` |
+| Cambiar login, Mi cuenta o Compra finalizada | `vtex link`, en el proyecto del tema |
+
+Siempre con Node 24 (`nvm use 24`). Con otra versión aparece `ERR_REQUIRE_ESM`.
+
+## Dónde van las claves
+
+- **En tu máquina:** `.env.local`. Git lo ignora.
+- **En la tienda publicada:** WebOps > Settings, con tipo `secret`. Después,
+  espera unos minutos y haz Redeploy.
+- **Nunca:** en el código, en `vtex.env` (este repositorio es público) ni en una
+  variable que empiece por `NEXT_PUBLIC_`, porque llega al navegador.
+- La App Key se crea en Account settings > API Keys, con un rol de solo lectura:
+  `READONLY_USER_CRM` (Master Data) y `READONLY_USER_DS` (Dynamic Storage).
+
+## Lo que aprendimos
+
+1. **El carrito y la sesión son de una cuenta.** `storeId`, `checkoutUrl`,
+   `loginUrl` y `accountUrl` deben ser de la misma, o el carrito llega vacío.
+2. **`cms-sync` sube esquemas, no contenido.** El contenido se crea y se publica
+   en el Admin.
+3. **El nombre de una sección debe ser igual** en `sections.json` y en
+   `src/components/index.tsx`.
+4. **Al reemplazar una pieza nativa, pasa todas las props.** Sin ellas se ve bien
+   pero no agrega al carrito.
+5. **`yarn dev` es más estricto que producción.** `Error serializing .settings`
+   es contenido viejo: ábrelo en el CMS, guarda y publica.
+6. **Una sesión no cruza dominios.** Por eso en `{cuenta}.vtex.app` se ve
+   "Inicia sesión" aunque hayas entrado en `myvtex.com`.
+7. **Un mensaje de error debe distinguir la causa.** "Sin sesión" y "sin registro
+   en Master Data" son casos distintos.
+8. **`vtex deploy` se puede correr 7 minutos después de `vtex publish`.**
+9. **No aceptes PR antiguos de Dependabot** que bajen `@faststore` a la versión 3.
+
+## Lista para la próxima tienda
+
+- [ ] Node 24 y FastStore v4
+- [ ] `storeId` y las cinco URL de la misma cuenta en `discovery.config.js`
+- [ ] Un sitio de checkout asociado a la tienda
+- [ ] `yarn cms-sync`, y contenido publicado en el CMS
+- [ ] Tema de VTEX IO instalado, con el logo apuntando a la tienda
+- [ ] Logo y enlaces del checkout apuntando a la tienda
+- [ ] Claves en `.env.local` y en WebOps
+- [ ] Dominio propio, DNS y tickets a VTEX (ver [un solo dominio](EJEMPLOS.md#en-producción))
+- [ ] Un pedido de prueba, desde el producto hasta Compra finalizada
+
+## Pendiente en esta tienda
+
+- [ ] El checkout todavía dice "Place your logo here": cambiar `checkout-header` y
+      `checkout-footer`.
+- [ ] Mi cuenta y Compra finalizada muestran el logo de BaseStore: cambiar
+      `assets/logo.svg` en el tema y publicar una versión nueva.
+- [ ] Guardar el tema `chrisfast.store-theme` en su propio repositorio.
+- [ ] Confirmar Compra finalizada con un pedido hecho desde la tienda publicada:
+      hasta ahora se probó en un workspace.
+- [ ] Revisar las alertas de seguridad de las dependencias en GitHub.
+- [ ] Un solo dominio en producción: requiere un dominio propio.
