@@ -25,7 +25,7 @@ están explicados en [EJEMPLOS.md](EJEMPLOS.md).
 | 2026-12-29 | Un solo dominio en local: `yarn dev:dominio` | `localhost` no recibe la sesión de VTEX | `4d8de48` |
 | 2026-12-29 | Mi cuenta y Compra finalizada | tema `faststore-vtex-integrations` 2.3.0, publicado en `master` | VTEX IO |
 | 2026-12-29 | Mi cuenta en blanco en local | VTEX IO pide sus datos sin el puerto; el script lo agrega | `cbb5e94` |
-| 2026-12-30 | Ejemplos rescatados de `christore` | recomendaciones, garantía, promociones por medio de pago y redirecciones; lo repetido quedó fuera | este |
+| 2026-12-30 | Ejemplos rescatados de `christore` | recomendaciones, garantía, promociones por medio de pago y redirecciones; lo repetido quedó fuera | `b90997f` |
 
 ## Qué comando uso
 
@@ -76,6 +76,9 @@ Siempre con Node 24 (`nvm use 24`). Con otra versión aparece `ERR_REQUIRE_ESM`.
 12. **Las claves borradas siguen en el historial de git.** Si un `.env` se subió una
     vez, aunque sea a otra rama, la clave se desactiva en VTEX: borrar el archivo
     no alcanza.
+13. **Después del login, VTEX vuelve a `/` de su dominio.** En `myvtex.com` esa
+    página está vacía. `loginUrl` lleva `returnUrl` a Mi cuenta; con dominio propio
+    se quita, porque `/` ya es la tienda.
 
 ## Lista para la próxima tienda
 
@@ -87,18 +90,17 @@ Siempre con Node 24 (`nvm use 24`). Con otra versión aparece `ERR_REQUIRE_ESM`.
 - [ ] Logo y enlaces del checkout apuntando a la tienda
 - [ ] Claves en `.env.local` y en WebOps
 - [ ] Dominio propio, DNS y tickets a VTEX (ver [un solo dominio](EJEMPLOS.md#en-producción))
-- [ ] Al cambiar de dominio, solo dos sitios: `discovery.config.js` y el logo del tema
+- [ ] Al cambiar de dominio, solo dos sitios: `discovery.config.js` (URL y `returnUrl`) y el logo del tema
 - [ ] Un pedido de prueba, desde el producto hasta Compra finalizada
 
 ## Pendiente en esta tienda
 
 - [x] Logo y enlaces del checkout.
 - [x] Pasar al Admin la versión dinámica de esos tres archivos: `docs/checkout`.
-- [ ] Publicar el tema 2.3.1, que cambia el logo de BaseStore por el de la tienda.
+- [x] Publicar el tema 2.3.1, que cambia el logo de BaseStore por el de la tienda.
 - [ ] Guardar el tema `chrisfast.store-theme` en su propio repositorio.
-- [ ] Confirmar Compra finalizada con un pedido hecho desde la tienda publicada:
-      hasta ahora se probó en un workspace.
-- [ ] Correr `yarn cms-sync` y agregar `WarrantyBanner` y `ProductRecommendations` a la
+- [x] Confirmar Compra finalizada con un pedido hecho desde la tienda publicada.
+- [x] Correr `yarn cms-sync` y agregar `WarrantyBanner` y `ProductRecommendations` a la
       página de producto.
 - [ ] Revisar las alertas de seguridad de las dependencias en GitHub.
 - [ ] Un solo dominio en producción: requiere un dominio propio.

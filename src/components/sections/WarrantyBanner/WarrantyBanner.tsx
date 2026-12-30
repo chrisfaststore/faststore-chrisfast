@@ -17,7 +17,7 @@ export default function WarrantyBanner({ title, text }: WarrantyBannerProps) {
   if (!product || !text) return null
 
   return (
-    <section className={`section layout__content ${styles.warrantyBanner}`}>
+    <section className={`section ${styles.warrantyBanner}`}>
       <div>
         <h2>{title}</h2>
         <p>{text}</p>

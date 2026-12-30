@@ -71,10 +71,12 @@ las redirecciones creadas en VTEX antes de responder 404.
 Necesita `GOOGLE_MAPS_API_KEY` en el servidor. En local:
 
 ```bash
-GOOGLE_MAPS_API_KEY=tu_clave yarn dev
+# .env.local (git lo ignora)
+GOOGLE_MAPS_API_KEY=tu_clave
 ```
 
-En producción, como secreto en FastStore WebOps > Settings. No la pongas en
+En producción, FastStore WebOps > Settings > Variables and secrets: tipo `secret`,
+con el mismo nombre. Espera 5 minutos y haz un despliegue para que la tome. No la pongas en
 `vtex.env`: ese archivo está en el repositorio, que es público.
 
 ## GraphQL y REST: se usan los dos

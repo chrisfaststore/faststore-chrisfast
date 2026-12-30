@@ -1,4 +1,9 @@
 .warrantyBanner {
+  // Mismo ancho y margen lateral que el resto de la página.
+  width: calc(100% - 2 * var(--fs-grid-padding));
+  max-width: var(--fs-grid-max-width);
+  margin-inline: auto;
+
   > div {
     padding: var(--fs-spacing-4);
     border: var(--fs-border-width) solid var(--fs-border-color-light);

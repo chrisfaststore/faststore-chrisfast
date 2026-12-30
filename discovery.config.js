@@ -1,10 +1,16 @@
 
 // Con `yarn dev:dominio`, login, cuenta y checkout abren en tu máquina. En
 // cualquier otro caso, y siempre en producción, se usa el dominio de la cuenta.
-const secureUrl =
-  (process.env.NODE_ENV === "development" &&
-    process.env.NEXT_PUBLIC_DEV_ORIGIN) ||
-  "https://chrisfast.myvtex.com"
+const devOrigin =
+  process.env.NODE_ENV === "development" && process.env.NEXT_PUBLIC_DEV_ORIGIN
+const secureUrl = devOrigin || "https://chrisfast.myvtex.com"
+
+// Después del login, VTEX vuelve a "/" de su propio dominio. En myvtex.com esa
+// página está vacía, así que se envía a Mi cuenta. Con la tienda y el login en un
+// mismo dominio, "/" ya es la tienda: deja solo `/api/io/login`.
+const loginPath = devOrigin
+  ? "/api/io/login"
+  : "/api/io/login?returnUrl=%2Fapi%2Fio%2Faccount"
 
 module.exports = {
   seo: {
@@ -58,7 +64,7 @@ module.exports = {
   storeUrl: "https://chrisfast.vtex.app",
   secureSubdomain: secureUrl,
   checkoutUrl: `${secureUrl}/checkout`,
-  loginUrl: `${secureUrl}/api/io/login`,
+  loginUrl: `${secureUrl}${loginPath}`,
   accountUrl: `${secureUrl}/api/io/account`,
 
   previewRedirects: {
