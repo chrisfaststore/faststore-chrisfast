@@ -1,0 +1,14 @@
+type StoreTeaser {
+  name: String!
+  """
+  Porcentaje de descuento. Vacío si la promoción es de otro tipo.
+  """
+  percentualDiscount: Float
+}
+
+extend type StoreOffer {
+  """
+  Promociones que dependen del medio de pago.
+  """
+  teasers: [StoreTeaser!]!
+}

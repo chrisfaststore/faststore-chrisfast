@@ -1,0 +1,15 @@
+.warrantyBanner {
+  > div {
+    padding: var(--fs-spacing-4);
+    border: var(--fs-border-width) solid var(--fs-border-color-light);
+    border-radius: var(--fs-border-radius);
+  }
+
+  h2 {
+    font-weight: var(--fs-text-weight-bold);
+  }
+
+  small {
+    color: var(--fs-color-text-light);
+  }
+}

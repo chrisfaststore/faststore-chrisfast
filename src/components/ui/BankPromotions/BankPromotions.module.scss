@@ -1,0 +1,11 @@
+.bankPromotions {
+  display: grid;
+  gap: var(--fs-spacing-1);
+  margin-bottom: var(--fs-spacing-2);
+
+  li {
+    display: flex;
+    gap: var(--fs-spacing-1);
+    font-size: var(--fs-text-size-1);
+  }
+}

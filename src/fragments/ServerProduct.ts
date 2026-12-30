@@ -11,6 +11,14 @@ export const fragment = gql(`
         installmentInterest
         installmentNumber
       }
+      offers {
+        offers {
+          teasers {
+            name
+            percentualDiscount
+          }
+        }
+      }
     }
   }
 `)

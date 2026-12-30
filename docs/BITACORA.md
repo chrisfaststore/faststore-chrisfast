@@ -25,6 +25,7 @@ están explicados en [EJEMPLOS.md](EJEMPLOS.md).
 | 2026-12-29 | Un solo dominio en local: `yarn dev:dominio` | `localhost` no recibe la sesión de VTEX | `4d8de48` |
 | 2026-12-29 | Mi cuenta y Compra finalizada | tema `faststore-vtex-integrations` 2.3.0, publicado en `master` | VTEX IO |
 | 2026-12-29 | Mi cuenta en blanco en local | VTEX IO pide sus datos sin el puerto; el script lo agrega | `cbb5e94` |
+| 2026-12-30 | Ejemplos rescatados de `christore` | recomendaciones, garantía, promociones por medio de pago y redirecciones; lo repetido quedó fuera | este |
 
 ## Qué comando uso
 
@@ -65,7 +66,16 @@ Siempre con Node 24 (`nvm use 24`). Con otra versión aparece `ERR_REQUIRE_ESM`.
 7. **Un mensaje de error debe distinguir la causa.** "Sin sesión" y "sin registro
    en Master Data" son casos distintos.
 8. **`vtex deploy` se puede correr 7 minutos después de `vtex publish`.**
-9. **No aceptes PR antiguos de Dependabot** que bajen `@faststore` a la versión 3.
+9. **Los enlaces del checkout van como `/`.** Un script los corrige solo cuando
+   el checkout está en `myvtex.com`. El logo del tema de VTEX IO es la excepción:
+   necesita la dirección completa.
+10. **No aceptes PR antiguos de Dependabot** que bajen `@faststore` a la versión 3.
+11. **Borra las subcuentas de a una.** El Admin dice "deleted" al instante, pero
+    tarda unos 2 minutos en aplicarlo. Si borras otra antes, la anterior vuelve a
+    aparecer. Recarga la lista y confirma antes de seguir.
+12. **Las claves borradas siguen en el historial de git.** Si un `.env` se subió una
+    vez, aunque sea a otra rama, la clave se desactiva en VTEX: borrar el archivo
+    no alcanza.
 
 ## Lista para la próxima tienda
 
@@ -77,16 +87,18 @@ Siempre con Node 24 (`nvm use 24`). Con otra versión aparece `ERR_REQUIRE_ESM`.
 - [ ] Logo y enlaces del checkout apuntando a la tienda
 - [ ] Claves en `.env.local` y en WebOps
 - [ ] Dominio propio, DNS y tickets a VTEX (ver [un solo dominio](EJEMPLOS.md#en-producción))
+- [ ] Al cambiar de dominio, solo dos sitios: `discovery.config.js` y el logo del tema
 - [ ] Un pedido de prueba, desde el producto hasta Compra finalizada
 
 ## Pendiente en esta tienda
 
-- [ ] El checkout todavía dice "Place your logo here": cambiar `checkout-header` y
-      `checkout-footer`.
-- [ ] Mi cuenta y Compra finalizada muestran el logo de BaseStore: cambiar
-      `assets/logo.svg` en el tema y publicar una versión nueva.
+- [x] Logo y enlaces del checkout.
+- [x] Pasar al Admin la versión dinámica de esos tres archivos: `docs/checkout`.
+- [ ] Publicar el tema 2.3.1, que cambia el logo de BaseStore por el de la tienda.
 - [ ] Guardar el tema `chrisfast.store-theme` en su propio repositorio.
 - [ ] Confirmar Compra finalizada con un pedido hecho desde la tienda publicada:
       hasta ahora se probó en un workspace.
+- [ ] Correr `yarn cms-sync` y agregar `WarrantyBanner` y `ProductRecommendations` a la
+      página de producto.
 - [ ] Revisar las alertas de seguridad de las dependencias en GitHub.
 - [ ] Un solo dominio en producción: requiere un dominio propio.

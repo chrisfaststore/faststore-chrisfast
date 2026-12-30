@@ -1,6 +1,7 @@
 import { usePDP } from '@faststore/core'
 import { BuyButton } from '@faststore/ui'
 import type { ButtonProps } from '@faststore/ui'
+import BankPromotions from '../BankPromotions/BankPromotions'
 import PaymentOptions from '../PaymentOptions/PaymentOptions'
 import styles from './BuyButtonWithInstallments.module.scss'
 
@@ -15,6 +16,7 @@ export default function BuyButtonWithInstallments(props: ButtonProps) {
   return (
     <div className={styles.buyButtonWithInstallments}>
       <PaymentOptions installments={data?.product?.availableInstallments} />
+      <BankPromotions />
       <BuyButton {...props} />
     </div>
   )

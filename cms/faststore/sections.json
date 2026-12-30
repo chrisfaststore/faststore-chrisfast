@@ -878,5 +878,90 @@
         }
       }
     }
+  },
+  {
+    "name": "WarrantyBanner",
+    "requiredScopes": [
+      "pdp"
+    ],
+    "schema": {
+      "title": "Ejemplo · Garantía",
+      "description": "Texto del CMS más el nombre del producto de la página",
+      "type": "object",
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "title": {
+          "title": "Título",
+          "type": "string",
+          "default": "Garantía"
+        },
+        "text": {
+          "title": "Texto",
+          "type": "string",
+          "default": "30 días por defectos de fábrica."
+        }
+      }
+    }
+  },
+  {
+    "name": "ProductRecommendations",
+    "requiredScopes": [
+      "pdp"
+    ],
+    "schema": {
+      "title": "Ejemplo · Recomendaciones",
+      "description": "Compara una vitrina manual con el cross selling nativo",
+      "type": "object",
+      "properties": {
+        "title": {
+          "title": "Título",
+          "type": "string"
+        },
+        "description": {
+          "title": "Descripción",
+          "type": "string"
+        },
+        "collectionId": {
+          "title": "ID de la colección",
+          "type": "string",
+          "description": "Catálogo > Colecciones. Vacío: no muestra la vitrina manual."
+        },
+        "manualTitle": {
+          "title": "Título de la vitrina manual",
+          "type": "string",
+          "default": "Te sugerimos"
+        },
+        "crossSellingTitle": {
+          "title": "Título del cross selling",
+          "type": "string",
+          "default": "Quienes lo compraron también llevaron"
+        },
+        "crossSellingKind": {
+          "title": "Tipo de cross selling",
+          "type": "string",
+          "default": "buy",
+          "enum": [
+            "buy",
+            "view"
+          ],
+          "enumNames": [
+            "Quienes lo compraron también compraron",
+            "Quienes lo vieron también vieron"
+          ]
+        },
+        "numberOfItems": {
+          "title": "Número de productos",
+          "type": "integer",
+          "default": 8
+        },
+        "itemsPerPage": {
+          "title": "Productos por página",
+          "type": "integer",
+          "default": 4
+        }
+      }
+    }
   }
 ]

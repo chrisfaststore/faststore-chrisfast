@@ -98,6 +98,8 @@ module.exports = {
   experimental: {
     nodeVersion: 24,
     cypressVersion: 12,
+    // Usa las redirecciones creadas en el Admin de VTEX cuando una URL no existe.
+    enableRedirects: true,
   },
 
   vtexHeadlessCms: {

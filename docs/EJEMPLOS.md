@@ -15,12 +15,15 @@ una sección en el CMS con su componente. Luego sigue el orden de la tabla.
 | 1 | Componer `@faststore/ui` | `sections/ImageHero` | `ImageHero`, `coolbox`, `TD` | `/`, `/lunes18` |
 | 1 | Texto enriquecido | `sections/RichTextBlock` | `RichText` | agrégala en el CMS |
 | 1 | Panel lateral | `sections/InfoSlideOver` | `AwesomeButton` | agrégala en el CMS |
+| 1 | Leer el producto de la página | `sections/WarrantyBanner` | `WarrantyBanner` | agrégala en la página de producto |
 | 2 | Extender una sección nativa (slot) | `sections/CustomProductDetails` | `ProductDetails`, `NewProductDetailsCustom` | cualquier producto |
 | 2 | Vitrina nativa con tarjeta propia | `sections/CustomProductShelf` | `ProductShelfChris` | `/reto4` |
+| 2 | Reutilizar secciones nativas dentro de una propia | `sections/ProductRecommendations` | `ProductRecommendations` | agrégala en la página de producto |
 | 2 | Extender solo estilos | `sections/CustomNavbar` | `NewNavBar` | inactiva, ver archivo |
 | 2 | Contenido según ubicación | `sections/RegionalCarousel` | `agenciaTD` | `/` |
 | 2 | Cambiar política comercial | `sections/SalesChannelSwitcher` | `SalesChannelSwitcher` | agrégala en el CMS |
 | 3 | Extender un tipo de VTEX | `graphql/vtex` + `fragments` | — | cualquier producto |
+| 3 | Extender un tipo anidado: promociones por medio de pago | `graphql/vtex/resolvers/teasers.ts` + `ui/BankPromotions` | — | un producto con una promoción de ese tipo |
 | 3 | API de terceros, desde el navegador | `graphql/thirdParty` + `sections/FakeStoreProducts` | `queryExample`, `BootcampPartners` | `/queryexample`, `/bootcamppartners` |
 | 3 | API de terceros, desde el servidor | `dynamicContent` + `sections/ProductHero` | `ProductHero` | `/my-landing-page` |
 | 3 | REST interno (Master Data) y externo (TRM) | `graphql/vtex` + `graphql/thirdParty` + `sections/RestExamples` | `RestExamples` | `/servicios-rest` |
@@ -32,6 +35,31 @@ una sección en el CMS con su componente. Luego sigue el orden de la tabla.
 2. ¿Solo cambia el estilo? Pasa `className`.
 3. ¿Cambia una pieza? Reemplaza ese slot y **pasa las props que recibes**.
 4. ¿No hay nada parecido? Crea la sección y su esquema en `cms/faststore/sections.json`.
+
+## Recomendaciones en la página de producto
+
+| | Manual | Cross selling nativo |
+|---|---|---|
+| Quién elige los productos | El negocio, con una colección | VTEX |
+| Qué hay que mantener | La colección | Nada |
+| Cuándo usarla | Campañas, márgenes, productos nuevos | Por defecto |
+
+`ProductRecommendations` muestra las dos para compararlas. El ID sale de
+Catálogo > Colecciones. No le pases `inView` a la vitrina: FastStore lo calcula, y
+al pasarlo se pierde la carga diferida.
+
+## Promociones por medio de pago
+
+El precio del producto no incluye un "10% con el banco X": VTEX lo entrega aparte,
+en `teasers`. `resolvers/teasers.ts` lo agrega a la oferta, los fragmentos lo piden
+y `BankPromotions` lo muestra sobre el botón de compra. Si no hay promociones, no
+muestra nada. El nombre que ve el comprador es el de la promoción en el Admin:
+escríbelo pensando en él.
+
+## Redirecciones
+
+`experimental.enableRedirects` en `discovery.config.js` hace que FastStore consulte
+las redirecciones creadas en VTEX antes de responder 404.
 
 ## Temas
 
@@ -153,6 +181,23 @@ bloques y su orden. Después de instalarlo:
 3. En esa misma pestaña, en Template, edita `checkout-header` y `checkout-footer`
    para que el logo y los enlaces lleven a tu tienda.
 
+**Enlaces de vuelta a la tienda, sin direcciones quemadas**
+
+El código del checkout está en [`docs/checkout`](checkout): se copia de ahí al
+Admin, y sirve igual en local, en la demo y en una tienda con dominio propio.
+
+| Dónde | Qué enlace lleva | Qué cambia al salir a producción |
+|---|---|---|
+| `checkout-header` y `checkout-footer` | `/` | nada |
+| `checkout6-custom.js` | en `{cuenta}.myvtex.com` deduce `{cuenta}.vtex.app`; en otro dominio no hace nada | nada |
+| Logo del tema, `store/blocks/header.jsonc` | la dirección completa | la dirección, y publicar otra versión |
+| `discovery.config.js` | la dirección completa | las cinco URL |
+
+El logo del tema no puede ser `/` mientras Mi cuenta viva en `{cuenta}.myvtex.com`:
+ahí `/` no es FastStore, y al comprador le sale el login del Admin. Además, VTEX IO
+le antepone `/api/io`. Por eso lleva la dirección completa. En local no hay que
+cambiar nada: `yarn dev:dominio` convierte ese enlace en local.
+
 [Guía del checkout](https://developers.vtex.com/docs/guides/faststore/go-live-3-integrating-the-vtex-checkout)
 y [bloques de Order Placed](https://developers.vtex.com/docs/guides/vtex-order-placed).
 
@@ -199,3 +244,8 @@ y [configuración del DNS](https://developers.vtex.com/docs/guides/faststore/go-
 | Resolver de ciudades | Dependía de un endpoint temporal de Pipedream. |
 | Prueba de Cypress del modal | Incluía una clave de Google en el código y no abría la página que decía probar. |
 | `faststore-sitemap-proxy` | Es una app de VTEX IO: se instala en la cuenta, no se compila dentro de FastStore. |
+| `bankInstallments` de `christore` | Entraba con App Key y Token a una app de VTEX IO de otra cuenta. Las cuotas ya vienen en `availableInstallments`, sin otra petición. |
+| `FlixMedia` de `christore` | Tenía fijos el distribuidor y el producto de otra tienda. El contenido de Flixmedia requiere un contrato y un código propios. |
+| Botón "Ver más productos" de `christore` | Estaba desactivado y cambiaba la URL a mano: al volver atrás se perdía la página. |
+| `robots.txt` de `christore` | `Disallow: /s` bloquea toda ruta que empiece por `s`, como `/servicios-rest`. Para la búsqueda se usa `Disallow: /s?`. |
+| `PDPTitleWithImage` y `ExampleSection` de `christore` | Enseñan lo mismo que `CustomProductDetails` e `ImageHero`. |

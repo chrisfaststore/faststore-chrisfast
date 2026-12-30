@@ -17,10 +17,12 @@ import ImageHero from './sections/ImageHero/ImageHero'
 import InfoSlideOver from './sections/InfoSlideOver/InfoSlideOver'
 import OurStores from './sections/OurStores/OurStores'
 import ProductHero from './sections/ProductHero/ProductHero'
+import ProductRecommendations from './sections/ProductRecommendations/ProductRecommendations'
 import RegionalCarousel from './sections/RegionalCarousel/RegionalCarousel'
 import RestExamples from './sections/RestExamples/RestExamples'
 import RichTextBlock from './sections/RichTextBlock/RichTextBlock'
 import SalesChannelSwitcher from './sections/SalesChannelSwitcher/SalesChannelSwitcher'
+import WarrantyBanner from './sections/WarrantyBanner/WarrantyBanner'
 
 const sections = {
   // 1 · Secciones nuevas
@@ -29,6 +31,7 @@ const sections = {
   ImageHero,
   RichText: RichTextBlock,
   AwesomeButton: InfoSlideOver,
+  WarrantyBanner, // lee el producto de la página
 
   // 2 · Sesión del comprador
   SalesChannelSwitcher,
@@ -37,6 +40,7 @@ const sections = {
   ProductDetails: CustomProductDetails, // reemplaza la nativa
   ProductShelfChris: CustomProductShelf, // convive con la nativa
   NewNavBar: CustomNavbar,
+  ProductRecommendations, // dos vitrinas nativas en una sección propia
 
   // 4 · Datos externos
   RestExamples, // REST interno (Master Data) y externo (TRM)

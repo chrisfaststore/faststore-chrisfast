@@ -73,22 +73,35 @@ const toLocalCookie = (cookie) =>
     .replace(/;\s*samesite=none/i, '; SameSite=Lax')
 
 /**
- * El camino de vuelta. Las páginas de VTEX navegan sin recargar, así que el
- * logo intentaría abrir el home de myvtex.com dentro de la misma página. Esto
- * fuerza una carga completa, que sí llega a FastStore. Si el enlace apunta a la
- * tienda publicada, te deja en la local.
+ * El camino de vuelta. Un enlace a la tienda publicada o a myvtex.com pasa a
+ * ser local al acercarse: así también sirve abrirlo en otra pestaña. El clic
+ * fuerza una carga completa, porque las páginas de VTEX navegan sin recargar e
+ * intentarían abrir el home de myvtex.com dentro de la misma página.
  */
 const BACK_TO_STORE = `<script>
-addEventListener('click', (event) => {
-  const link = event.target.closest?.('a[href]')
-  if (!link || event.metaKey || event.ctrlKey || link.target === '_blank') return
-  const url = new URL(link.href, location.href)
-  const isStore = [location.origin, '${new URL(storeUrl).origin}'].includes(url.origin)
-  if (!isStore || ${VTEX_ROUTES}.test(url.pathname)) return
-  event.preventDefault()
-  event.stopImmediatePropagation()
-  location.assign(url.pathname + url.search + url.hash)
-}, true)
+(() => {
+  const toLocal = (event) => {
+    const link = event.target.closest?.('a[href]')
+    if (!link) return
+    const url = new URL(link.href, location.href)
+    const isStore = ['${LOCAL_DOMAIN}', '${new URL(storeUrl).hostname}', '${VTEX_HOST}'].includes(url.hostname)
+    if (!isStore) return
+    if (url.origin === location.origin && ${VTEX_ROUTES}.test(url.pathname)) return
+    const path = url.pathname + url.search + url.hash
+    if (url.origin !== location.origin) link.href = location.origin + path
+    return { link, path }
+  }
+  for (const name of ['mouseover', 'focusin', 'touchstart']) {
+    addEventListener(name, toLocal, { capture: true, passive: true })
+  }
+  addEventListener('click', (event) => {
+    const store = toLocal(event)
+    if (!store || event.metaKey || event.ctrlKey || store.link.target === '_blank') return
+    event.preventDefault()
+    event.stopImmediatePropagation()
+    location.assign(store.path)
+  }, true)
+})()
 </script>`
 
 /**
@@ -230,7 +243,10 @@ function proxyToFastStore(req, res) {
   )
 
   upstream.on('error', () =>
-    sendError(res, 'FastStore todavía está arrancando. Recarga en unos segundos.')
+    sendError(
+      res,
+      'FastStore todavía está arrancando. Recarga en unos segundos.'
+    )
   )
   req.pipe(upstream)
 }
