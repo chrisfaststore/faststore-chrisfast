@@ -79,6 +79,10 @@ En producción, FastStore WebOps > Settings > Variables and secrets: tipo `secre
 con el mismo nombre. Espera 5 minutos y haz un despliegue para que la tome. No la pongas en
 `vtex.env`: ese archivo está en el repositorio, que es público.
 
+La clave la usa el servidor, no el navegador. Por eso **no puede tener restricción
+de sitios web**: Google la rechaza con `REQUEST_DENIED`. Crea una clave aparte, sin
+restricción de aplicación, limitada a Geocoding API y con una cuota diaria baja.
+
 ## GraphQL y REST: se usan los dos
 
 El navegador siempre habla GraphQL con FastStore. El resolver, en el servidor,

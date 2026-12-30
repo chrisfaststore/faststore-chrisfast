@@ -20,7 +20,16 @@ const geocodingResolver = {
         throw new Error(`Google Geocoding respondió ${response.status}`)
       }
 
-      return response.json()
+      const data = await response.json()
+
+      // Google responde 200 aunque rechace la clave: el resultado real viene en
+      // `status`. El detalle queda en el log del servidor, no en el navegador.
+      if (!['OK', 'ZERO_RESULTS'].includes(data.status)) {
+        console.error('[geocoding]', data.status, data.error_message)
+        throw new Error(`Google Geocoding respondió ${data.status}`)
+      }
+
+      return data
     },
   },
 }
