@@ -27,7 +27,7 @@ una sección en el CMS con su componente. Luego sigue el orden de la tabla.
 | 3 | API de terceros, desde el navegador | `graphql/thirdParty` + `sections/FakeStoreProducts` | `queryExample`, `BootcampPartners` | `/queryexample`, `/bootcamppartners` |
 | 3 | API de terceros, desde el servidor | `dynamicContent` + `sections/ProductHero` | `ProductHero` | `/my-landing-page` |
 | 3 | REST interno (Master Data) y externo (TRM) | `graphql/vtex` + `graphql/thirdParty` + `sections/RestExamples` | `RestExamples` | `/servicios-rest` |
-| 4 | Formulario → API → sesión | `sections/GeolocationModal` | `RegionModalChris` | `/region` |
+| 4 | Dirección → región → precio → carrito | `sections/GeolocationModal` | `RegionModalChris` | `/region` |
 
 ## ¿Extender o crear?
 
@@ -66,7 +66,50 @@ las redirecciones creadas en VTEX antes de responder 404.
 `midnight` y `soft-blue` están en `src/themes`. Se activan con `theme` en
 `discovery.config.js`.
 
-## Geolocalización
+## Regionalización con sellers white label
+
+`GeolocationModal` (página `/region`): el comprador escribe su dirección una vez, ve
+el precio de la tienda que lo atiende y llega al checkout sin volver a escribirla.
+
+1. **Ciudad → código.** En Colombia el código postal de VTEX es el código DANE del
+   municipio: Medellín es `05001`. Se busca en la lista oficial de `datos.gov.co`. El
+   código postal de Google (6 dígitos) no sirve: VTEX no lo reconoce.
+2. **Dirección → punto.** Google devuelve latitud y longitud. Si solo encontró la
+   ciudad, o el punto quedó en otra, se avisa en vez de guardar un dato malo.
+3. **Dirección completa al carrito.** Se escribe en `shippingData` del orderForm con
+   el mismo código y las mismas coordenadas que tendrá la sesión.
+4. **Sesión.** Se guardan juntos `city`, `postalCode` y `geoCoordinates`. FastStore
+   calcula la región (`regionId`) y vuelve a pedir precios. No se llama nada más.
+
+Archivos: `sections/GeolocationModal`, `graphql/vtex/resolvers/location.ts` y
+`graphql/vtex/services`. Es una mutation para que la dirección no quede en la URL.
+
+### Por qué así
+
+Medido en `chrisfast` el 30 de diciembre de 2026 y leído en `@faststore/core` 4.12.2:
+
+| Si la sesión lleva… | VTEX responde |
+|---|---|
+| Solo coordenadas, con cobertura por código postal | ningún seller |
+| `05001` y coordenadas de Medellín | `chrismkpwl01` y `chrismkpwl02` |
+| Un código viejo (`140105`) y coordenadas de Medellín | ningún seller: gana el código |
+
+- Sin `city` en la sesión, FastStore reemplaza las coordenadas de Google por las del
+  código postal, que son el centro de la ciudad.
+- FastStore por sí solo lleva al carrito código y coordenadas, sin calle ni ciudad. Por
+  eso el paso 3 es nuestro. Si los datos coinciden con la sesión, no lo sobrescribe.
+- Con código, coordenadas y dirección completa, y el comprador ya identificado, el
+  checkout abrió directo en el pago.
+
+### Qué debe tener cada white label
+
+- Precio propio, sin heredar el de la cuenta principal, e inventario.
+- Una zona de entrega que **no se cruce** con la de otro. Si dos cubren el mismo punto,
+  no se controla cuál responde. Dentro de una ciudad se usan polígonos, porque toda
+  Medellín comparte `05001`.
+- `isBetterScope` activo, para que la búsqueda muestre su precio.
+
+### Clave de Google
 
 Necesita `GOOGLE_MAPS_API_KEY` en el servidor. En local:
 

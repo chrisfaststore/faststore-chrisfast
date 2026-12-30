@@ -660,7 +660,7 @@
     "name": "RegionModalChris",
     "schema": {
       "title": "Ejemplo · Ubicación por dirección",
-      "description": "Geocodificación y sesión",
+      "description": "Dirección, región y carrito",
       "type": "object",
       "properties": {
         "title": {

@@ -9,32 +9,39 @@ import {
 } from '@faststore/ui'
 import { gql } from '@faststore/core/api'
 import type {
-  GeocodeAddressQuery,
-  GeocodeAddressQueryVariables,
+  SetShippingLocationMutation,
+  SetShippingLocationMutationVariables,
 } from '@faststore/core/api'
 import {
   sessionStore_unstable as sessionStore,
   useLazyQuery_unstable as useLazyQuery,
   useSession_unstable as useSession,
+  validateSession_unstable as validateSession,
 } from '@faststore/core/experimental'
 import styles from './GeolocationModal.module.scss'
 
-export const GEOCODE_ADDRESS = gql(`
-  query GeocodeAddress($address: String!) {
-    getGeocoding(address: $address) {
+export const SET_SHIPPING_LOCATION = gql(`
+  mutation SetShippingLocation($input: ShippingLocationInput!) {
+    setShippingLocation(input: $input) {
       status
-      results {
-        formatted_address
-        geometry {
-          location {
-            lat
-            lng
-          }
-        }
-      }
+      formattedAddress
+      postalCode
+      city
+      latitude
+      longitude
+      sellers
     }
   }
 `)
+
+const GENERIC_ERROR =
+  'No pudimos guardar la ubicación. Intenta de nuevo en un momento.'
+
+const ERRORS: Record<string, string> = {
+  CITY_NOT_FOUND:
+    'No reconocemos esa ciudad. Revisa el departamento y el municipio.',
+  ADDRESS_NOT_FOUND: 'No encontramos esa dirección en la ciudad indicada.',
+}
 
 export interface GeolocationModalProps {
   title?: string
@@ -46,11 +53,12 @@ export interface GeolocationModalProps {
 }
 
 /**
- * NIVEL 4 · Dirección → coordenadas → sesión.
- * 1. El formulario llama a la extensión de API getGeocoding (la clave de Google
- *    vive en el servidor, nunca en el navegador).
- * 2. Las coordenadas se guardan en la sesión de FastStore.
- * 3. core valida la sesión y calcula la región; no hay que llamar APIs a mano.
+ * NIVEL 4 · Dirección → coordenadas → región → precio → carrito.
+ * 1. La mutation (en el servidor) ubica la dirección, revisa qué sellers la
+ *    cubren y la deja completa en el orderForm.
+ * 2. Aquí se guardan en la sesión la ciudad, el código y las coordenadas, los
+ *    TRES juntos. Si queda un código postal viejo, VTEX usa ese y no el punto.
+ * 3. core valida la sesión, calcula la región y vuelve a pedir los precios.
  */
 export default function GeolocationModal({
   title = 'Define tu ubicación',
@@ -65,12 +73,22 @@ export default function GeolocationModal({
   const [state, setState] = useState(State)
   const [city, setCity] = useState(City)
   const [address, setAddress] = useState(defaultAddress)
+  const [complement, setComplement] = useState('')
+  const [receiverName, setReceiverName] = useState('')
   const [message, setMessage] = useState('')
   const [loading, setLoading] = useState(false)
-  const [geocode] = useLazyQuery<
-    GeocodeAddressQuery,
-    GeocodeAddressQueryVariables
-  >(GEOCODE_ADDRESS, { address: '' })
+  const [setShippingLocation] = useLazyQuery<
+    SetShippingLocationMutation,
+    SetShippingLocationMutationVariables
+  >(SET_SHIPPING_LOCATION, {
+    input: {
+      state: '',
+      city: '',
+      street: '',
+      complement: null,
+      receiverName: null,
+    },
+  })
 
   const onSubmit = async (event: FormEvent) => {
     event.preventDefault()
@@ -80,24 +98,40 @@ export default function GeolocationModal({
     try {
       // Se usa el valor que devuelve la llamada, no el estado `data`: este
       // último todavía tiene la respuesta anterior en este punto.
-      const data = await geocode({ address: `${address}, ${city}, ${state}` })
-      const result = data?.getGeocoding?.results?.[0]
-      const location = result?.geometry?.location
+      const data = await setShippingLocation({
+        input: { state, city, street: address, complement, receiverName },
+      })
+      const location = data?.setShippingLocation
 
-      if (location?.lat == null || location?.lng == null) {
-        setMessage('No encontramos esa dirección.')
+      if (location?.status !== 'OK') {
+        setMessage(ERRORS[location?.status ?? ''] ?? GENERIC_ERROR)
         return
       }
 
-      sessionStore.set({
-        ...(sessionStore.read() ?? session),
-        geoCoordinates: { latitude: location.lat, longitude: location.lng },
-      })
-      setMessage(`Ubicación guardada: ${result?.formatted_address}`)
-    } catch {
+      // Se parte de lo guardado y no de useSession(), que además trae estado de
+      // pantalla (isValidating…) que no debe ir a la sesión.
+      const { isValidating, isSessionReady, hasValidated, ...current } = session
+      const newSession = {
+        ...(sessionStore.read() ?? current),
+        city: location.city ?? null,
+        postalCode: location.postalCode ?? null,
+        geoCoordinates: {
+          latitude: location.latitude ?? 0,
+          longitude: location.longitude ?? 0,
+        },
+      }
+
+      // Devuelve null cuando no hay nada que corregir.
+      const validated = await validateSession(newSession)
+      sessionStore.set(validated ?? newSession)
+
       setMessage(
-        'No se pudo consultar la dirección. Revisa GOOGLE_MAPS_API_KEY.'
+        location.sellers.length > 0
+          ? `Entregamos en ${location.formattedAddress}. Te atiende: ${location.sellers.join(', ')}.`
+          : `Guardamos ${location.formattedAddress}, pero ninguna tienda entrega ahí todavía.`
       )
+    } catch {
+      setMessage(GENERIC_ERROR)
     } finally {
       setLoading(false)
     }
@@ -145,10 +179,22 @@ export default function GeolocationModal({
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
               />
+              <InputField
+                id="geo-complement"
+                label="Apto o torre (opcional)"
+                value={complement}
+                onChange={(e) => setComplement(e.target.value)}
+              />
+              <InputField
+                id="geo-receiver"
+                label="Quién recibe (opcional)"
+                value={receiverName}
+                onChange={(e) => setReceiverName(e.target.value)}
+              />
               <Button
                 type="submit"
                 variant="primary"
-                disabled={loading || !address || !city}
+                disabled={loading || !address || !city || !state}
               >
                 {loading ? 'Buscando…' : 'Guardar ubicación'}
               </Button>

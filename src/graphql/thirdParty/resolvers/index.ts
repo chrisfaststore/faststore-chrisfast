@@ -1,5 +1,4 @@
 import fakeStoreResolver from './fakeStore'
-import geocodingResolver from './geocoding'
 import trmResolver from './trm'
 
 // Ojo: `{ ...a, ...b }` no combina los `Query` de cada uno, se queda con el
@@ -7,7 +6,6 @@ import trmResolver from './trm'
 const resolvers = {
   Query: {
     ...fakeStoreResolver.Query,
-    ...geocodingResolver.Query,
     ...trmResolver.Query,
   },
 }

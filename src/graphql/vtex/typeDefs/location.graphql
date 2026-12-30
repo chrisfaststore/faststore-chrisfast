@@ -1,0 +1,36 @@
+input ShippingLocationInput {
+  state: String!
+  city: String!
+  street: String!
+  complement: String
+  receiverName: String
+}
+
+enum ShippingLocationStatus {
+  OK
+  CITY_NOT_FOUND
+  ADDRESS_NOT_FOUND
+}
+
+type ShippingLocation {
+  status: ShippingLocationStatus!
+  formattedAddress: String
+  """
+  Código que usa VTEX. En Colombia es el código DANE del municipio.
+  """
+  postalCode: String
+  city: String
+  latitude: Float
+  longitude: Float
+  """
+  Sellers que cubren la dirección. Vacío: nadie entrega ahí.
+  """
+  sellers: [String!]!
+}
+
+type Mutation {
+  """
+  Ubica una dirección y la deja completa en el carrito (orderForm).
+  """
+  setShippingLocation(input: ShippingLocationInput!): ShippingLocation!
+}

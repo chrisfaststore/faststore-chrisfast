@@ -29,5 +29,17 @@
   form {
     display: grid;
     gap: var(--fs-spacing-3);
+
+    // Cada InputField ocupa la fila completa en celular y se empareja en pantallas
+    // anchas, para que el resultado se vea sin desplazar la ventana.
+    @media (width >= 768px) {
+      grid-template-columns: 1fr 1fr;
+
+      > :nth-child(3),
+      > button,
+      > p {
+        grid-column: 1 / -1;
+      }
+    }
   }
 }
