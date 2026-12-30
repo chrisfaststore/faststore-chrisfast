@@ -15,6 +15,7 @@ import FakeStoreProducts from './sections/FakeStoreProducts/FakeStoreProducts'
 import GeolocationModal from './sections/GeolocationModal/GeolocationModal'
 import ImageHero from './sections/ImageHero/ImageHero'
 import InfoSlideOver from './sections/InfoSlideOver/InfoSlideOver'
+import NavbarWithLocation from './sections/NavbarWithLocation/NavbarWithLocation'
 import OurStores from './sections/OurStores/OurStores'
 import ProductHero from './sections/ProductHero/ProductHero'
 import ProductRecommendations from './sections/ProductRecommendations/ProductRecommendations'
@@ -39,6 +40,7 @@ const sections = {
   // 3 · Secciones nativas extendidas
   ProductDetails: CustomProductDetails, // reemplaza la nativa
   ProductShelfChris: CustomProductShelf, // convive con la nativa
+  Navbar: NavbarWithLocation, // reemplaza la nativa: agrega "Mi dirección [Lat,Lon]"
   NewNavBar: CustomNavbar,
   ProductRecommendations, // dos vitrinas nativas en una sección propia
 

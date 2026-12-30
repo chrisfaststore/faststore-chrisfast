@@ -19,6 +19,7 @@ una sección en el CMS con su componente. Luego sigue el orden de la tabla.
 | 2 | Extender una sección nativa (slot) | `sections/CustomProductDetails` | `ProductDetails`, `NewProductDetailsCustom` | cualquier producto |
 | 2 | Vitrina nativa con tarjeta propia | `sections/CustomProductShelf` | `ProductShelfChris` | `/reto4` |
 | 2 | Reutilizar secciones nativas dentro de una propia | `sections/ProductRecommendations` | `ProductRecommendations` | agrégala en la página de producto |
+| 2 | Agregar una pieza al encabezado nativo | `sections/NavbarWithLocation` | `Navbar` | todas las páginas |
 | 2 | Extender solo estilos | `sections/CustomNavbar` | `NewNavBar` | inactiva, ver archivo |
 | 2 | Contenido según ubicación | `sections/RegionalCarousel` | `agenciaTD` | `/` |
 | 2 | Cambiar política comercial | `sections/SalesChannelSwitcher` | `SalesChannelSwitcher` | agrégala en el CMS |
@@ -27,7 +28,7 @@ una sección en el CMS con su componente. Luego sigue el orden de la tabla.
 | 3 | API de terceros, desde el navegador | `graphql/thirdParty` + `sections/FakeStoreProducts` | `queryExample`, `BootcampPartners` | `/queryexample`, `/bootcamppartners` |
 | 3 | API de terceros, desde el servidor | `dynamicContent` + `sections/ProductHero` | `ProductHero` | `/my-landing-page` |
 | 3 | REST interno (Master Data) y externo (TRM) | `graphql/vtex` + `graphql/thirdParty` + `sections/RestExamples` | `RestExamples` | `/servicios-rest` |
-| 4 | Dirección → región → precio → carrito | `sections/GeolocationModal` | `RegionModalChris` | `/region` |
+| 4 | Dirección → región → precio → carrito | `ui/AddressLocation`, `sections/GeolocationModal` | `RegionModalChris` | `/region` |
 
 ## ¿Extender o crear?
 
@@ -68,8 +69,9 @@ las redirecciones creadas en VTEX antes de responder 404.
 
 ## Regionalización con sellers white label
 
-`GeolocationModal` (página `/region`): el comprador escribe su dirección una vez, ve
+El botón **Mi dirección [Lat,Lon]** del encabezado: el comprador escribe su dirección una vez, ve
 el precio de la tienda que lo atiende y llega al checkout sin volver a escribirla.
+`/region` usa el mismo componente desde el CMS.
 
 1. **Ciudad → código.** En Colombia el código postal de VTEX es el código DANE del
    municipio: Medellín es `05001`. Se busca en la lista oficial de `datos.gov.co`. El
@@ -81,33 +83,63 @@ el precio de la tienda que lo atiende y llega al checkout sin volver a escribirl
 4. **Sesión.** Se guardan juntos `city`, `postalCode` y `geoCoordinates`. FastStore
    calcula la región (`regionId`) y vuelve a pedir precios. No se llama nada más.
 
-Archivos: `sections/GeolocationModal`, `graphql/vtex/resolvers/location.ts` y
+Archivos: `ui/AddressLocation` (la lógica), `sections/NavbarWithLocation` (el encabezado),
+`graphql/vtex/resolvers/location.ts` y
 `graphql/vtex/services`. Es una mutation para que la dirección no quede en la URL.
 
-### Por qué así
+### ¿Código postal o latitud y longitud?
 
-Medido en `chrisfast` el 30 de diciembre de 2026 y leído en `@faststore/core` 4.12.2:
+| | Solo código postal | Latitud y longitud |
+|---|---|---|
+| Qué escribe el comprador | Su código postal | Su dirección completa |
+| Qué haces en FastStore | Nada: ya viene listo | Un desarrollo propio y un proveedor de mapas, como Google |
+| Cobertura de cada seller | Rangos de códigos postales | Polígonos: dividen una misma ciudad |
+| Se mantiene en el checkout | Código, seller y precio | Dirección completa, seller y precio |
+| Qué falta escribir ahí | Departamento, ciudad, dirección y quién recibe | Nada, si ya puso quién recibe |
 
-| Si la sesión lleva… | VTEX responde |
-|---|---|
-| Solo coordenadas, con cobertura por código postal | ningún seller |
-| `05001` y coordenadas de Medellín | `chrismkpwl01` y `chrismkpwl02` |
-| Un código viejo (`140105`) y coordenadas de Medellín | ningún seller: gana el código |
+La ventana nativa de FastStore solo pide código postal y borra las coordenadas. La
+sesión, el cálculo de región y el carrito sí las aceptan, y los polígonos son nativos de
+VTEX. Lo propio es convertir la dirección en un punto y guardarla completa.
 
+En Colombia el código sale del departamento y la ciudad: con la opción nativa, si el
+comprador elige otra ciudad en el checkout, cambian la cobertura y el precio.
+
+**El precio cambia sin recargar la página, y eso es nativo.** `useProductQuery` usa SWR y
+su clave incluye el canal de la sesión, que lleva la región. Al cambiar la región,
+FastStore pide de nuevo solo los datos del producto.
+
+### Resultado medido
+
+Pasta (SKU 21991) en `chrisfast`, 30 de diciembre de 2026. Región, búsqueda y carrito
+dieron lo mismo:
+
+| Punto | Seller | Precio |
+|---|---|---|
+| Bogotá, dentro de `region-parque93` | `chrismkpwl01` | $3.000 |
+| Bogotá, fuera | ninguno | no disponible |
+| La Estrella, dentro de `region-laestrella` | `chrismkpwl02` | $1.500 |
+| La Estrella, fuera | ninguno | no disponible |
+
+- **VTEX suma las dos coberturas**, código y polígono. Un punto en Bogotá con el código
+  de Medellín devolvió los dos sellers. Por eso los tres datos se cambian juntos.
 - Sin `city` en la sesión, FastStore reemplaza las coordenadas de Google por las del
   código postal, que son el centro de la ciudad.
 - FastStore por sí solo lleva al carrito código y coordenadas, sin calle ni ciudad. Por
   eso el paso 3 es nuestro. Si los datos coinciden con la sesión, no lo sobrescribe.
-- Con código, coordenadas y dirección completa, y el comprador ya identificado, el
-  checkout abrió directo en el pago.
+- Con Google real, en Bogotá y La Estrella, la dirección, el seller y el precio llegaron
+  iguales hasta el pago.
 
 ### Qué debe tener cada white label
 
-- Precio propio, sin heredar el de la cuenta principal, e inventario.
-- Una zona de entrega que **no se cruce** con la de otro. Si dos cubren el mismo punto,
-  no se controla cuál responde. Dentro de una ciudad se usan polígonos, porque toda
-  Medellín comparte `05001`.
-- `isBetterScope` activo, para que la búsqueda muestre su precio.
+1. Precio propio, sin heredar el de la cuenta principal, e inventario.
+2. Un polígono que **no se cruce** con el de otro seller.
+3. Una política de envío cuya tarifa use el polígono, con los códigos postales en `0`,
+   unida al muelle.
+4. Volver a guardar esa política después de crear el polígono: sin eso no respondió.
+5. En la cuenta principal, `isBetterScope` activo para el seller.
+
+VTEX guarda en caché la respuesta de cada dirección. Tras un cambio, espera unos
+minutos y prueba con una dirección que no hayas consultado antes.
 
 ### Clave de Google
 

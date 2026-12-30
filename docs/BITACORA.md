@@ -79,9 +79,12 @@ Siempre con Node 24 (`nvm use 24`). Con otra versión aparece `ERR_REQUIRE_ESM`.
 13. **Después del login, VTEX vuelve a `/` de su dominio.** En `myvtex.com` esa
     página está vacía. `loginUrl` lleva `returnUrl` a Mi cuenta; con dominio propio
     se quita, porque `/` ya es la tienda.
-14. **Ciudad, código postal y coordenadas se cambian juntos.** Con un código viejo en
-    la sesión, VTEX ignora el punto de Google. Y la calle hay que llevarla al carrito:
-    FastStore no lo hace solo (ver [regionalización](EJEMPLOS.md#regionalización-con-sellers-white-label)).
+14. **Ciudad, código postal y coordenadas se cambian juntos.** VTEX suma la cobertura
+    del código y la del punto: si no coinciden, responde el seller equivocado. La calle
+    hay que llevarla al carrito: FastStore no lo hace solo (ver
+    [regionalización](EJEMPLOS.md#regionalización-con-sellers-white-label)).
+15. **Después de crear un polígono, vuelve a guardar la política de envío** y espera unos
+    minutos: VTEX guarda en caché la respuesta de cada dirección.
 
 ## Lista para la próxima tienda
 
@@ -107,6 +110,6 @@ Siempre con Node 24 (`nvm use 24`). Con otra versión aparece `ERR_REQUIRE_ESM`.
       página de producto.
 - [ ] Revisar las alertas de seguridad de las dependencias en GitHub.
 - [ ] Un solo dominio en producción: requiere un dominio propio.
-- [ ] Separar las zonas de `chrismkpwl01` y `chrismkpwl02`: hoy ambos cubren `05001`.
-      Falta también inventario de la pasta en el primero y `isBetterScope` en el segundo.
+- [x] Separar las zonas por polígono: `region-parque93` en `chrismkpwl01` y
+      `region-laestrella` en `chrismkpwl02`. Los dos siguen cubriendo `05001` (Medellín).
 - [ ] Probar Delivery Promise, después de lo anterior.
